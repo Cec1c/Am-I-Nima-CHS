@@ -19,8 +19,11 @@ if (!(Test-Path -LiteralPath (Join-Path $ManagedDir 'Assembly-CSharp.dll'))) {
 $bepRoot = Join-Path $GameDir 'BepInEx'
 $coreDll = Join-Path $bepRoot 'core\BepInEx.dll'
 $pluginDll = Join-Path $bepRoot 'plugins\NimaChineseSearch.dll'
-$texture = Join-Path $repoRoot 'zh\Texture\DiaryPages.png'
-if (!(Test-Path -LiteralPath $texture)) { throw "Chinese diary texture not found: $texture" }
+$textureSource = Join-Path $repoRoot 'zh\Texture'
+foreach ($name in @('DiaryPages.png', 'DiaryPages_Night.png')) {
+    if (!(Test-Path -LiteralPath (Join-Path $textureSource $name))) { throw "Chinese diary texture not found: $name" }
+}
+$sourceTextureFiles = @(Get-ChildItem -LiteralPath $textureSource -Filter '*.png' -File | Sort-Object Name)
 
 # SkipCompile is for an already-built v2 plugin, never the v1 DLL in BaseZip.
 if ($SkipCompile) {
@@ -117,15 +120,15 @@ $configTarget = Join-Path $bepRoot 'config'
 foreach ($directory in @($textTarget, $textureTarget, $configTarget)) { [IO.Directory]::CreateDirectory($directory) | Out-Null }
 $sourceTextFiles = @(Get-ChildItem -LiteralPath (Join-Path $repoRoot 'zh\Text') -Filter '*.txt' -File | Sort-Object Name)
 foreach ($file in $sourceTextFiles) { Copy-Item -LiteralPath $file.FullName -Destination (Join-Path $textTarget $file.Name) -Force }
-Copy-Item -LiteralPath $texture -Destination (Join-Path $textureTarget 'DiaryPages.png') -Force
+foreach ($file in $sourceTextureFiles) { Copy-Item -LiteralPath $file.FullName -Destination (Join-Path $textureTarget $file.Name) -Force }
 Copy-Item -LiteralPath (Join-Path $repoRoot 'config\AutoTranslatorConfig.ini') -Destination (Join-Path $configTarget 'AutoTranslatorConfig.ini') -Force
 
 # Independent readback: every installed data file must match the source bytes.
 $copies = @(
-    @{ Source = $texture; Target = (Join-Path $textureTarget 'DiaryPages.png') },
     @{ Source = (Join-Path $repoRoot 'config\AutoTranslatorConfig.ini'); Target = (Join-Path $configTarget 'AutoTranslatorConfig.ini') }
 )
 foreach ($file in $sourceTextFiles) { $copies += @{ Source = $file.FullName; Target = (Join-Path $textTarget $file.Name) } }
+foreach ($file in $sourceTextureFiles) { $copies += @{ Source = $file.FullName; Target = (Join-Path $textureTarget $file.Name) } }
 foreach ($copy in $copies) {
     if ((Get-FileHash -LiteralPath $copy.Source).Hash -ne (Get-FileHash -LiteralPath $copy.Target).Hash) {
         throw "Installed file differs from source: $($copy.Target)"
@@ -137,5 +140,5 @@ foreach ($setting in @('MaxCharactersPerTranslation=2500', 'EnableTextureTransla
 }
 if ([Reflection.AssemblyName]::GetAssemblyName($pluginDll).Version -ne [version]'2.0.0.0') { throw 'Installed plugin version mismatch.' }
 Write-Host "Install PASS: $GameDir"
-Write-Host "Plugin: 2.0.0.0; dictionaries: $($sourceTextFiles.Count); diary: installed; SHA256 readback: PASS."
+Write-Host "Plugin: 2.0.0.0; dictionaries: $($sourceTextFiles.Count); diary textures: $($sourceTextureFiles.Count) (day/night); SHA256 readback: PASS."
 Write-Host 'Start the game in English. F8 switches bilingual cards / original diary; Alt+T toggles XUnity text.'

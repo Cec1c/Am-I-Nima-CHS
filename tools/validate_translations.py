@@ -110,6 +110,17 @@ def main():
     for en in manifest["ink_missing"]:
         if en.startswith("<br><br>") and en[8:] not in entries:
             errors.append(f"Missing normalized Ink key: {en[8:]!r}")
+    normalized_ui = 0
+    for item in manifest["ui_missing"]:
+        en = item["en"]
+        if "\r\n" not in en:
+            continue
+        normalized = en.replace("\r\n", "\n")
+        if normalized not in entries or entries[normalized] != entries.get(en, "").replace("\r\n", "\n"):
+            errors.append(f"Missing or inconsistent LF-only tutorial: {normalized!r}")
+        else:
+            normalized_ui += 1
+    print(f"LF-only tutorial compatibility: {normalized_ui}/3")
     for en in ["A lava lamp.", "Anti Depressants", "Self Loathe", "Self Destruction", "Marine Biology", "You", "RESUME", "MAIN MENU", "GAMEPLAY", "AUDIO", "DISPLAY", "VISUALS", "TUTORIALS", "DEVELOPER", "BACK TO MAIN MENU", "QUIT GAME", "SKIP"]:
         if en not in entries:
             errors.append(f"Missing compatibility key: {en}")

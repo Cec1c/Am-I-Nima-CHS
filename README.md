@@ -23,7 +23,7 @@
 | 探索与剧情 | 补齐审计清单中的 73 条探索交互、66 条 Ink 剧情/心理/结局文本，保留富文本和语音指令 |
 | 词卡 | 保留原有 445 条译名，新增 19 条缺失词卡和 4 条空格变体 |
 | 系统界面 | 补齐 166 条非人名 UI 清单条目：暂停、设置、存读档、教程、排序、历史记录、结局与梦境提示；制作人员真实姓名保留原文 |
-| 日记 | 简体中文手写体正文、底部注释与涂鸦；F8 可对照英文原图 |
+| 日记 | 日间荧光黄绿、夜间冷青双版本重绘，简体正文配手绘涂鸦；F8 可对照对应英文原图 |
 | 长文本 | 翻译字符上限由 200 提高到 2500，解决长台词被跳过的问题 |
 | 分类筛选 | 将中文显示类别临时转换为游戏内部英文类别，筛选结束后恢复显示文字 |
 
@@ -33,7 +33,7 @@
 
 游戏语言设为 **English**。默认显示纯中文词卡；按 **F8** 显示“中文译名 + 英文原词”，再次按下恢复纯中文。已显示的词卡和后续出现的词卡都随模式变化，内部英文词语、组合逻辑与存档键保持不变。模式在每次启动游戏时恢复默认。
 
-日记也跟随 F8：中文模式显示重绘图，双语模式显示英文原图。探索中的英语双关线索保留英文，恐龙冷笑话附简短原梗，便于自行推理。说明文档不列出密码答案。
+日记也跟随 F8：中文模式根据当前日/夜日记显示对应重绘图，双语模式显示对应英文原图。插件只替换名称含 `DiaryPages` 的日记素材。探索中的英语双关线索保留英文，恐龙冷笑话附简短原梗，便于自行推理。说明文档不列出密码答案。
 
 **Alt+T** 是 XUnity 的原文/译文切换键，用于剧情和 UI 文本。词卡和日记由本插件管理，使用 F8 对照。
 
@@ -54,7 +54,7 @@
   -BaseZip 'C:\Downloads\Am_I_Nima_CHS_Patch_v1.0.zip'
 ```
 
-将 `BaseZip` 改为实际下载路径。游戏目录已有完整运行时时可省略 `-BaseZip`。脚本自动选择已安装的稳定版 .NET SDK，引用游戏的 Managed DLL 直接编译单文件插件，然后同步词库、日记图和配置，并校验安装文件的 SHA256。成功时输出 `Compile PASS` 和 `Install PASS`。
+将 `BaseZip` 改为实际下载路径。游戏目录已有完整运行时时可省略 `-BaseZip`。脚本自动选择已安装的稳定版 .NET SDK，引用游戏的 Managed DLL 直接编译单文件插件，然后同步词库、`zh/Texture/*.png` 和配置，并校验安装文件的 SHA256。日记日间与夜间两图均须存在；成功时输出 `Compile PASS` 和 `Install PASS`。
 
 脚本不会修改游戏的 `Assembly-CSharp.dll` 或其他原版资产；安装文件位于 `BepInEx` 及运行时加载器/字体路径。再次执行会更新本补丁的同名文件和翻译配置。已有 **2.0.0.0** 插件时可加 `-SkipCompile`，仅同步数据；该选项不会把旧插件当作 v2.0 使用。
 
@@ -106,16 +106,17 @@ python .\tools\validate_translations.py --manifest 'C:\audit\missing_texts_manif
   -ManagedDir 'D:\SteamLibrary\steamapps\common\Am I Nima\Am I Nima_Data\Managed'
 ```
 
-插件离线测试读取真实游戏类型，覆盖搜索匹配、类别转换/恢复和目标方法签名。F8 按键、异步本地化、文字布局及日记显示需在游戏中验收。
+插件离线测试读取真实游戏类型，覆盖搜索匹配、类别转换/恢复、日/夜日记名称判定和目标方法签名。词库校验也检查三条多行教程的 CRLF 与纯 LF 兼容键。F8 按键、异步本地化、文字布局及日记显示需在游戏中验收。
 
-日记图由 Pillow 确定性生成，默认使用 Windows 的 `STKAITI.TTF` 与 `FZSTK.TTF`。官方空白底图不随源码提供；从游戏资产取得 `ja_BlankDiary.png` 后可重建：
+日记图采用图像模型生成、逐字校对的手绘涂鸦层，使用 Pillow + NumPy 确定性合成简体正文和日/夜调色。正文默认使用 Windows 的 `STKAITI.TTF`。官方空白底图与涂鸦源层保存在仓库外；准备好 `ja_BlankDiary.png` 和经过校对的透明 `scrawl_overlay_zh.png` 后可重建：
 
 ```powershell
-python -m pip install Pillow
-python .\tools\generate_diary_png.py --base 'C:\audit\ja_BlankDiary.png'
+python -m pip install Pillow numpy
+python .\tools\generate_diary_png.py --base 'C:\audit\ja_BlankDiary.png' --scrawl 'C:\audit\scrawl_overlay_zh.png' --mode day
+python .\tools\generate_diary_png.py --base 'C:\audit\ja_BlankDiary.png' --scrawl 'C:\audit\scrawl_overlay_zh.png' --mode night
 ```
 
-可用 `--font`、`--graffiti-font` 指定字体，用 `--output` 指定输出路径。生成后应检查图中文字和位置；更换字体会改变排版。
+默认分别输出 `zh/Texture/DiaryPages.png` 和 `zh/Texture/DiaryPages_Night.png`。可用 `--font` 指定正文字体，用 `--output` 指定输出路径。省略 `--scrawl` 时使用 `FZSTK.TTF` 生成字体涂鸦草稿，可用 `--graffiti-font` 更换；最终手绘版本需传入已校对的涂鸦层。更换字体或涂鸦源层后应重新检查文字与排版。
 
 欢迎通过 [Issues](https://github.com/Boolean137/Am-I-Nima-CHS/issues) 反馈漏翻、错译和布局问题，附英文原文与所在场景；词库修订可提交 [Pull Request](https://github.com/Boolean137/Am-I-Nima-CHS/pulls)。
 

@@ -90,4 +90,23 @@ foreach ($target in $targets) {
         throw "Harmony target missing: $($target[0].Name).$($target[1])"
     }
 }
-Write-Host 'PASS: 12 search cases; 23 category cases; 5 real target signatures (reflection).'
+$diaryFile = $plugin.GetMethod('DiaryTextureFile', $static)
+$diaryCases = @(
+    @('DiaryPages', 'Atlas', 'DiaryPages.png'),
+    @('DiaryPages_Night', 'Atlas', 'DiaryPages_Night.png'),
+    @('diarypages_nIgHt (Clone)', 'Atlas', 'DiaryPages_Night.png'),
+    @('Sprite', 'DiaryPages', 'DiaryPages.png'),
+    @('Sprite', 'DIARYPAGES_NIGHT', 'DiaryPages_Night.png'),
+    @('DiaryPages', 'DiaryPages_Night', 'DiaryPages_Night.png'),
+    @('Night variant', 'DiaryPages', 'DiaryPages_Night.png'),
+    @('DiaryPages', $null, 'DiaryPages.png'),
+    @($null, 'DiaryPages_Night', 'DiaryPages_Night.png'),
+    @('UnrelatedNightSprite', 'Atlas', $null),
+    @('Diary', 'Night', $null),
+    @($null, $null, $null)
+)
+foreach ($case in $diaryCases) {
+    $result = $diaryFile.Invoke($null, [object[]]@($case[0], $case[1]))
+    if ($result -cne $case[2]) { throw "Diary texture selection: $($case[0]) / $($case[1])" }
+}
+Write-Host 'PASS: 12 search cases; 23 category cases; 12 diary-name cases; 5 real target signatures (reflection).'

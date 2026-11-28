@@ -31,11 +31,10 @@ namespace NimaChineseSearch
         private static bool _bilingualMode;
         private static ManualLogSource _log;
         private Harmony _harmony;
-        private static Texture2D _diaryTexture;
+        private static readonly Dictionary<string, Texture2D> _diaryTextures = new Dictionary<string, Texture2D>();
         // A controller may be recreated, or an asset may use a different pivot/PPU.
         private static readonly Dictionary<Sprite, Sprite> _diaryZhByOriginal = new Dictionary<Sprite, Sprite>();
         private static readonly Dictionary<Sprite, Sprite> _diaryOriginalByZh = new Dictionary<Sprite, Sprite>();
-        private static bool _diaryLoadAttempted;
 
         private void Awake()
         {
@@ -129,21 +128,33 @@ namespace NimaChineseSearch
             RefreshDiary(__instance);
         }
 
+        private static string DiaryTextureFile(string spriteName, string textureName)
+        {
+            string name = (spriteName ?? "") + " " + (textureName ?? "");
+            if (name.IndexOf("DiaryPages", StringComparison.OrdinalIgnoreCase) < 0) return null;
+            return name.IndexOf("Night", StringComparison.OrdinalIgnoreCase) >= 0
+                ? "DiaryPages_Night.png" : "DiaryPages.png";
+        }
+
         private static void RefreshDiary(DiaryController controller)
         {
             SpriteRenderer renderer = controller.diary;
             if (renderer == null || renderer.sprite == null) return;
             Sprite original;
             if (!_diaryOriginalByZh.TryGetValue(renderer.sprite, out original)) original = renderer.sprite;
+            string textureFile = DiaryTextureFile(original.name, original.texture == null ? null : original.texture.name);
+            if (textureFile == null) return;
             if (_bilingualMode)
             {
                 renderer.sprite = original;
                 return;
             }
-            if (!_diaryLoadAttempted)
+            Texture2D texture;
+            if (!_diaryTextures.TryGetValue(textureFile, out texture))
             {
-                _diaryLoadAttempted = true;
-                string path = Path.Combine(Paths.BepInExRootPath, "Translation", "zh", "Texture", "DiaryPages.png");
+                // Cache a failed attempt as null so a missing variant logs once, independently of the other.
+                _diaryTextures.Add(textureFile, null);
+                string path = Path.Combine(Paths.BepInExRootPath, "Translation", "zh", "Texture", textureFile);
                 if (!File.Exists(path))
                 {
                     _log.LogWarning("Chinese diary texture not found: " + path);
@@ -152,33 +163,34 @@ namespace NimaChineseSearch
                 try
                 {
                     byte[] png = File.ReadAllBytes(path);
-                    Texture2D texture = new Texture2D(2, 2, TextureFormat.RGBA32, false);
-                    if (!ImageConversion.LoadImage(texture, png))
+                    Texture2D loaded = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+                    if (!ImageConversion.LoadImage(loaded, png))
                     {
-                        UnityEngine.Object.Destroy(texture);
+                        UnityEngine.Object.Destroy(loaded);
                         throw new InvalidDataException("Unable to decode diary PNG: " + path);
                     }
-                    _diaryTexture = texture;
+                    texture = loaded;
+                    _diaryTextures[textureFile] = texture;
                 }
                 catch (Exception ex)
                 {
                     _log.LogError("Chinese diary load failed: " + ex);
                 }
             }
-            if (_diaryTexture == null) return;
+            if (texture == null) return;
             Sprite translated;
             if (!_diaryZhByOriginal.TryGetValue(original, out translated))
             {
                 Rect rect = original.rect;
                 // Preserve the original geometry. The supplied texture is the same full-size asset.
-                if (rect.width != _diaryTexture.width || rect.height != _diaryTexture.height)
+                if (rect.width != texture.width || rect.height != texture.height)
                 {
                     _log.LogError("Chinese diary dimensions do not match original sprite: " + rect.size);
                     return;
                 }
                 Vector2 pivot = new Vector2(original.pivot.x / rect.width, original.pivot.y / rect.height);
-                translated = Sprite.Create(_diaryTexture, new Rect(0, 0, _diaryTexture.width, _diaryTexture.height), pivot, original.pixelsPerUnit);
-                translated.name = "DiaryPages_zh";
+                translated = Sprite.Create(texture, new Rect(0, 0, texture.width, texture.height), pivot, original.pixelsPerUnit);
+                translated.name = Path.GetFileNameWithoutExtension(textureFile) + "_zh";
                 _diaryZhByOriginal.Add(original, translated);
                 _diaryOriginalByZh.Add(translated, original);
             }

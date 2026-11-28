@@ -256,3 +256,8 @@ Anti-Aliasing=抗锯齿
 r:"^Day:\s*(\d+)$"=天数：$1
 r:"^Time:\s*(\d+:\d+:\d+)$"=时间：$1
 r:"^Words:\s*(\d+)$"=词汇数：$1
+
+# XUnity normalized LF-only tutorial keys
+- Response that is green advances the story. \n- Response that is white starts a short conversation, and loops back to the same questions.=- 绿色回答会推进剧情。\n- 白色回答会开启一段简短对话，然后回到原来的问题。
+Left click on object to move closer, or inspect it. \nRight click to move back. \n\nThe story will advance with certain interactions such as knocking the door for mom.=左键点击物体，靠近或查看。\n右键点击，退回。\n\n某些互动会推进剧情，例如敲门叫妈妈。
+To add new word to the brain, click on the word you want to add from the word list on the left. \n\n- Double left click on a word to duplicate.\n- Right click on a word to delete.\n- Click the Clear icon to remove all words from brain.=点击左侧词语列表中的词语，将其加入大脑。\n\n- 双击左键，复制词语。\n- 点击右键，删除词语。\n- 点击清空图标，移除脑中的所有词语。
