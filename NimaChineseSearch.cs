@@ -19,6 +19,7 @@ namespace NimaChineseSearch
     [BepInPlugin("com.nima.chinesesearch", "Nima Chinese Search", "2.1.0")]
     public class NimaChineseSearchPlugin : BaseUnityPlugin
     {
+        private const string IgnorePrefix = "\u200b";
         private static readonly Dictionary<string, List<string>> _termsByKey = new Dictionary<string, List<string>>();
         private static readonly Dictionary<string, string> _displayZhByKey = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         private static readonly char[] _spaceSplit = new char[] { ' ', '\t', '\u3000' };
@@ -98,7 +99,7 @@ namespace NimaChineseSearch
             if (i <= 0 || i >= __instance.filterDropdown.options.Count) return;
             string original = __instance.filterDropdown.options[i].text;
             string category;
-            if (_categoryByZh.TryGetValue(original.Trim().TrimStart(new char[] { '\u180e' }).Trim(), out category))
+            if (_categoryByZh.TryGetValue(original.Trim().TrimStart(new char[] { '\u180e', '\u200b' }).Trim(), out category))
             {
                 __state = original;
                 __instance.filterDropdown.options[i].text = category;
@@ -128,7 +129,7 @@ namespace NimaChineseSearch
             if (!_displayZhByKey.TryGetValue(concept.conceptText.Trim(), out zh)) return;
             TextMeshProUGUI label = concept.GetComponentInChildren<TextMeshProUGUI>(true);
             if (label == null) return;
-            string text = "\u180e" + zh;
+            string text = IgnorePrefix + zh;
             if (_bilingualMode && !string.Equals(zh, concept.conceptText, StringComparison.Ordinal))
                 text += "\n<size=65%>" + concept.conceptText + "</size>";
             if (label.text != text) label.text = text;
@@ -258,8 +259,8 @@ namespace NimaChineseSearch
                 {
                     Transform textNames = clone.Find("Text Names");
                     TMP_Text label = (textNames != null ? textNames : clone).GetComponentInChildren<TMP_Text>(true);
-                    label.text = i == 1 ? "\u180e简体中文汉化补丁"
-                        : "\u180e原版汉化 / 统筹：Azure (Boolean137)\n汉化补充 / 完善：Cec1c";
+                    label.text = IgnorePrefix + (i == 1 ? "简体中文汉化补丁"
+                        : "原版汉化 / 统筹：Azure (Boolean137)\n汉化补充 / 完善：Cec1c");
                 }
             }
             LayoutRebuilder.ForceRebuildLayoutImmediate(container as RectTransform);
@@ -269,7 +270,7 @@ namespace NimaChineseSearch
         {
             TMP_Text label = __instance.GetComponent<TMP_Text>();
             if (label.text.Contains("Cec1c")) return;
-            label.text = "\u180e" + label.text + "  <size=78%>| 简中补丁 Boolean137 / Cec1c</size>";
+            label.text = IgnorePrefix + label.text + "  <size=78%>| 简中补丁 Boolean137 / Cec1c</size>";
             label.enableWordWrapping = false;
             label.overflowMode = TextOverflowModes.Overflow;
         }

@@ -135,7 +135,7 @@ foreach ($copy in $copies) {
     }
 }
 $installedConfig = Get-Content -LiteralPath (Join-Path $configTarget 'AutoTranslatorConfig.ini') -Raw
-foreach ($setting in @('MaxCharactersPerTranslation=2500', 'EnableTextureTranslation=False', 'EnableTextureScanOnSceneLoad=False', 'IgnoreTextStartingWith=\u180e;', 'FallbackFontTextMeshPro=arialuni_sdf_u2022')) {
+foreach ($setting in @('MaxCharactersPerTranslation=2500', 'EnableTextureTranslation=False', 'EnableTextureScanOnSceneLoad=False', 'IgnoreTextStartingWith=\u180e;\u200b;', 'FallbackFontTextMeshPro=arialuni_sdf_u2022')) {
     if (!$installedConfig.Contains($setting)) { throw "Installed config missing: $setting" }
 }
 if ([Reflection.AssemblyName]::GetAssemblyName($pluginDll).Version -ne [version]'2.1.0.0') { throw 'Installed plugin version mismatch.' }

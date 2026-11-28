@@ -59,7 +59,12 @@ $categories = @{
     '人际关系' = 'Relationships'; '预言' = 'Prophetic'; '番茄男孩' = 'Tomato Boy'; '收藏' = 'Favourite'
 }
 foreach ($category in $categories.GetEnumerator()) {
-    foreach ($original in @($category.Key, ('  ' + [char]0x180e + ' ' + $category.Key + '  '))) {
+    foreach ($original in @(
+        $category.Key,
+        ('  ' + [char]0x180e + ' ' + $category.Key + '  '),
+        ('  ' + [char]0x200b + ' ' + $category.Key + '  '),
+        ('  ' + [char]0x180e + [char]0x200b + [char]0x180e + ' ' + $category.Key + '  ')
+    )) {
         $options.options[1].text = $original
         $call = [object[]]@($bank, 1, $null)
         $prefix.Invoke($null, $call) | Out-Null
@@ -120,4 +125,4 @@ foreach ($case in $textureCases) {
     $result = $textureFile.Invoke($null, [object[]]@($case[0], $case[1]))
     if ($result -cne $case[2]) { throw "Custom texture selection: $($case[0]) / $($case[1])" }
 }
-Write-Host 'PASS: plugin 2.1.0.0; 12 search cases; 23 category cases; 19 texture-name cases; 8 real target signatures (reflection).'
+Write-Host 'PASS: plugin 2.1.0.0; 12 search cases; 43 category cases (plain / U+180E / U+200B / mixed); 19 texture-name cases; 8 real target signatures (reflection).'
