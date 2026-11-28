@@ -1,0 +1,130 @@
+"""Validate the v2 dictionaries against Seeker's external game-text manifest.
+
+python tools/validate_translations.py --manifest /path/to/missing_texts_manifest.json
+No third-party packages or original game assets are required in the repository.
+"""
+import argparse
+import hashlib
+import json
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+BASE_DIALOGUE_SHA256 = "4b4dd718f0bea2b97dadd1f0fe7d7ae13d0d6a4bd2087ccb9e4f1640f9df0c9c"
+TAGS = re.compile(r"</?[A-Za-z][^<>]*>|\{[^{}]+\}|\[pic=[^\]]+\]")
+# #854: explicit native unclosed sequences, indexed in the #850 authoritative manifest.
+NATIVE_OPEN = {"ddb_missing": [58], "ink_missing": [0, 1, 2, 24, 25, 26, 27, 40], "ui_missing": [54, 79, 82, 83]}
+NAME_BLOCKS = {"Florence Liew", "Forest Wilard", "Jasper Li", "Jeremy Ho", "Jo Haeseker", "Rasa", "Remy Siu", "Sayang"}
+
+
+def decode(text):
+    return text.replace("%3D", "=").replace(r"\r", "\r").replace(r"\n", "\n")
+
+
+def unbalanced(text):
+    stack = []
+    for tag in TAGS.findall(text):
+        if not tag.startswith("<"):
+            continue
+        match = re.match(r"<(/?)([A-Za-z]+)", tag)
+        closing, name = match.groups()
+        if name == "br" or tag.endswith("/>"):
+            continue
+        if closing:
+            if not stack or stack.pop() != name:
+                return True
+        else:
+            stack.append(name)
+    return bool(stack)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--manifest", required=True, type=Path)
+    args = parser.parse_args()
+    source = args.manifest.read_text(encoding="utf-8")
+    manifest = json.loads(source)
+    errors, exceptions = [], {}
+    expected = {"ddb_missing": 73, "ink_missing": 66, "ui_missing": 174, "keywords_missing": 19}
+    for category, count in expected.items():
+        if len(manifest[category]) != count:
+            errors.append(f"Unexpected manifest count: {category}")
+    for category, indices in NATIVE_OPEN.items():
+        for index in indices:
+            item = manifest[category][index]
+            en = item if isinstance(item, str) else item["en"]
+            encoded = json.dumps(en, ensure_ascii=False)
+            source_line = next(n for n, line in enumerate(source.splitlines(), 1) if encoded in line)
+            origin = f"{args.manifest.name}:{source_line} ({category}[{index}])"
+            if not unbalanced(en):
+                errors.append(f"Obsolete native-tag exception: {origin}")
+            exceptions[en] = origin
+            if en.startswith("<br><br>"):
+                exceptions[en[8:]] = origin + " / leading <br><br> removed"
+    entries, locations, open_rows = {}, {}, []
+    total = 0
+    for path in sorted((ROOT / "zh/Text").glob("*.txt")):
+        raw = path.read_bytes()
+        if raw.startswith(b"\xef\xbb\xbf"):
+            errors.append(f"UTF-8 BOM: {path.name}")
+        for number, line in enumerate(raw.decode("utf-8").splitlines(), 1):
+            if not line.strip() or line.startswith(("#", ";")):
+                continue
+            where = f"{path.name}:{number}"
+            if line.count("=") != 1:
+                errors.append(f"Unescaped internal '=' or missing delimiter: {where}")
+                continue
+            en, zh = map(decode, line.split("=", 1))
+            total += 1
+            if not en.strip() or not zh.strip():
+                errors.append(f"Empty key/value: {where}")
+            if en in entries and zh != entries[en]:
+                errors.append(f"Conflicting key: {where} and {locations[en]}: {en!r}")
+            entries[en], locations[en] = zh, where
+            if en.startswith(('r:"', 'sr:"')):
+                re.compile(en.split('"', 1)[1][:-1])
+                continue
+            if TAGS.findall(en) != TAGS.findall(zh):
+                errors.append(f"Source/translation tag sequence differs: {where}")
+            if unbalanced(en):
+                if en not in exceptions:
+                    errors.append(f"Unlisted native open tags: {where}: {en!r}")
+                else:
+                    open_rows.append(f"{where} <- {exceptions[en]}: {en!r}")
+            elif unbalanced(zh):
+                errors.append(f"Unbalanced translation: {where}")
+    for category in expected:
+        wanted = []
+        excluded = []
+        for item in manifest[category]:
+            en = item if isinstance(item, str) else item["en"]
+            if category == "ui_missing" and en.splitlines()[0] in NAME_BLOCKS:
+                excluded.append(en)
+            else:
+                wanted.append(en)
+        missing = [en for en in wanted if en not in entries]
+        print(f"{category}: {len(wanted) - len(missing)}/{len(wanted)}; excluded real-name blocks: {len(excluded)}")
+        errors.extend(f"Missing {category}: {en!r}" for en in missing)
+        if category == "ui_missing" and len(excluded) != 8:
+            errors.append("UI name-block exclusion count changed")
+    for en in manifest["ink_missing"]:
+        if en.startswith("<br><br>") and en[8:] not in entries:
+            errors.append(f"Missing normalized Ink key: {en[8:]!r}")
+    for en in ["A lava lamp.", "Anti Depressants", "Self Loathe", "Self Destruction", "Marine Biology", "You", "RESUME", "MAIN MENU", "GAMEPLAY", "AUDIO", "DISPLAY", "VISUALS", "TUTORIALS", "DEVELOPER", "BACK TO MAIN MENU", "QUIT GAME", "SKIP"]:
+        if en not in entries:
+            errors.append(f"Missing compatibility key: {en}")
+    for en, clue in [('“James Pond”', 'James Pond'), ('"DUM BASS"', 'DUM BASS')]:
+        if clue not in entries.get(en, ""):
+            errors.append(f"English puzzle clue lost: {en}")
+    original = ROOT / "zh/Text/04_Dialogue_and_Choices.txt"
+    if hashlib.sha256(original.read_bytes()).hexdigest() != BASE_DIALOGUE_SHA256:
+        errors.append("04_Dialogue_and_Choices.txt differs from v1 baseline bytes")
+    print(f"Native open-tag exceptions ({len(open_rows)} translated rows, {sum(map(len, NATIVE_OPEN.values()))} source entries):")
+    print("\n".join(open_rows))
+    if errors:
+        raise SystemExit("FAIL:\n" + "\n".join(errors))
+    print(f"PASS: {total} entries; tag sequence differences 0; empty values 0; unescaped '=' 0; conflicting keys 0; 04 SHA256 unchanged.")
+
+
+if __name__ == "__main__":
+    main()

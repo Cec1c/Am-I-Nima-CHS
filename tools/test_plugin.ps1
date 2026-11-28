@@ -1,0 +1,93 @@
+﻿# Exercises the compiled plugin's managed logic with real game/BepInEx types.
+# Unity native rendering, keyboard input and scene lifecycles require in-game verification.
+[CmdletBinding()]
+param(
+    [Parameter(Mandatory = $true)][string]$InstalledDir,
+    [Parameter(Mandatory = $true)][string]$ManagedDir
+)
+$ErrorActionPreference = 'Stop'
+Set-StrictMode -Version Latest
+foreach ($name in @('UnityEngine.CoreModule.dll', 'UnityEngine.dll', 'UnityEngine.UI.dll', 'Unity.TextMeshPro.dll', 'Unity.Localization.dll', 'Assembly-CSharp.dll')) {
+    [Reflection.Assembly]::LoadFrom((Join-Path $ManagedDir $name)) | Out-Null
+}
+foreach ($name in @('0Harmony.dll', 'BepInEx.dll')) {
+    [Reflection.Assembly]::LoadFrom((Join-Path $InstalledDir "BepInEx\core\$name")) | Out-Null
+}
+$assembly = [Reflection.Assembly]::LoadFrom((Join-Path $InstalledDir 'BepInEx\plugins\NimaChineseSearch.dll'))
+$plugin = $assembly.GetType('NimaChineseSearch.NimaChineseSearchPlugin', $true)
+$static = [Reflection.BindingFlags]'Static,NonPublic'
+$instance = [Reflection.BindingFlags]'Instance,NonPublic'
+$add = $plugin.GetMethod('AddTerm', $static)
+foreach ($term in @(@('MARINE BIOLOGIST', '海洋生物学家'), @('TOMATO BOY', '番茄男孩'), @('SELF-LOATHE', '自我厌恶'))) {
+    $add.Invoke($null, $term) | Out-Null
+}
+$match = $plugin.GetMethod('IsMatchPostfix', $static)
+$cases = @(
+    @('Marine Biologist', '海洋生物学家', $false, $true),
+    @('Marine Biologist', '海', $false, $true),
+    @('Marine Biologist', '海学家', $false, $true),
+    @('Marine Biologist', '海洋 学家', $false, $true),
+    @('Marine Biologist', 'MARINE', $false, $true),
+    @('Tomato Boy', '番茄 男', $false, $true),
+    @('Self-Loathe', 'SELFLOATHE', $false, $true),
+    @('Tomato Boy', '番茄 海洋', $false, $false),
+    @('Marine Biologist', '家学海', $false, $false),
+    @('Marine Biologist', '', $false, $false),
+    @('Unknown', '不存在', $false, $false),
+    @('Original game synonym', '原版已命中', $true, $true)
+)
+foreach ($case in $cases) {
+    $call = [object[]]@($case[0], $case[1], $case[2])
+    $match.Invoke($null, $call) | Out-Null
+    if ($call[2] -ne $case[3]) { throw "Search regression: $($case[0]) / $($case[1])" }
+}
+
+# Allocate managed fields without invoking Unity's native MonoBehaviour constructor.
+$dropdown = [Runtime.Serialization.FormatterServices]::GetUninitializedObject([TMPro.TMP_Dropdown])
+$options = [TMPro.TMP_Dropdown+OptionDataList]::new()
+$options.options.Add([TMPro.TMP_Dropdown+OptionData]::new('全部'))
+$options.options.Add([TMPro.TMP_Dropdown+OptionData]::new(''))
+[TMPro.TMP_Dropdown].GetField('m_Options', $instance).SetValue($dropdown, $options)
+$bank = [Runtime.Serialization.FormatterServices]::GetUninitializedObject([WordBank])
+$bank.filterDropdown = $dropdown
+$prefix = $plugin.GetMethod('FilterPrefix', $static)
+$postfix = $plugin.GetMethod('FilterPostfix', $static)
+$categories = @{
+    '身体与健康' = 'Body & Health'; '生死' = 'Life & Death'; '心理' = 'Mental';
+    '地点' = 'Locations'; '自然' = 'Nature'; '物品' = 'Objects';
+    '人际关系' = 'Relationships'; '预言' = 'Prophetic'; '番茄男孩' = 'Tomato Boy'; '收藏' = 'Favourite'
+}
+foreach ($category in $categories.GetEnumerator()) {
+    foreach ($original in @($category.Key, ('  ' + [char]0x180e + ' ' + $category.Key + '  '))) {
+        $options.options[1].text = $original
+        $call = [object[]]@($bank, 1, $null)
+        $prefix.Invoke($null, $call) | Out-Null
+        if ($options.options[1].text -cne $category.Value) { throw "Category internal key: $original" }
+        if ($call[2] -cne $original) { throw "Category state not preserved: $original" }
+        $postfix.Invoke($null, @($bank, 1, $call[2])) | Out-Null
+        if ($options.options[1].text -cne $original) { throw "Category display not restored: $original" }
+    }
+}
+foreach ($case in @(@(0, '全部'), @(1, 'Tomato Boy'), @(1, 'Untranslated category'))) {
+    $options.options[$case[0]].text = $case[1]
+    $call = [object[]]@($bank, $case[0], $null)
+    $prefix.Invoke($null, $call) | Out-Null
+    $postfix.Invoke($null, @($bank, $case[0], $call[2])) | Out-Null
+    if ($call[2] -ne $null -or $options.options[$case[0]].text -cne $case[1]) { throw 'Unmapped category changed.' }
+}
+
+# Resolve the precise Harmony targets against the shipped game assemblies.
+$targets = @(
+    @([ConceptSearchTermsManager], 'IsMatch', [type[]]@([string], [string])),
+    @([WordBank], 'ddfilter', [type[]]@([int])),
+    @([Concept], 'SetText', [type[]]@()),
+    @([UnityEngine.Localization.Components.LocalizeStringEvent], 'UpdateString', [type[]]@([string])),
+    @([DiaryController], 'OnEnable', [type[]]@())
+)
+foreach ($target in $targets) {
+    $method = $target[0].GetMethod($target[1], [Reflection.BindingFlags]'Public,NonPublic,Static,Instance', $null, $target[2], $null)
+    if ($null -eq $method) {
+        throw "Harmony target missing: $($target[0].Name).$($target[1])"
+    }
+}
+Write-Host 'PASS: 12 search cases; 23 category cases; 5 real target signatures (reflection).'

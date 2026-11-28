@@ -1,39 +1,61 @@
-《Am I Nima》简体中文汉化补丁 v1.0
+《Am I Nima》简体中文汉化补丁 v2.0
 ==================================================
 制作 / 统筹 / 校对：Azure
 技术顾问与流程指导：Google Gemini
-文本本地化辅助：Gemini 4 Carbon
+原版文本本地化辅助：Gemini 4 Carbon
 
-【补丁特点】
-1. 全剧情 11,263 条对话/选项 + 445 个核心词卡 + 全部界面 UI 完整汉化；
-2. 内置专属搜索增强插件 NimaChineseSearch.dll：支持中文精确搜索、部分字匹配（如搜“妈”出“妈妈”）、空格多词组合与跳字模糊搜索，同时保留原版英文与同义词搜索；
-3. 采用 BepInEx 外挂式架构，不修改任何游戏原版文件，Steam 后续小更新通常不会导致补丁失效。
+【本次更新】
+1. 补齐审计清单中的 73 条探索对话、66 条 Ink 剧情、19 条词卡及 4 条空格变体。
+2. 补齐 166 条非人名 UI 清单条目，包括暂停、设置、教程、存档、历史、排序、梦境与结局提示；真实制作人员姓名保持原文。
+3. 新增中文日记贴图，包含正文、注释及手写涂鸦。
+4. MaxCharactersPerTranslation 从 200 提高至 2500，修复长台词被跳过；修复中文分类名与英文内部类别不一致的问题。
+5. NimaChineseSearch 2.0.0 保留中文精确、部分字、多词、跳字和英文搜索，增加 F8 双语对照。
 
-【完整汉化安装方法】
-将压缩包内的所有文件和文件夹（BepInEx、arialuni_sdf_u2022、winhttp.dll、doorstop_config.ini 等）
-直接解压复制到游戏根目录（即 Am I Nima.exe 所在文件夹），如有提示覆盖请选覆盖。
+【安装】
+关闭游戏。需要 Windows、已安装的游戏、.NET SDK，以及 Am_I_Nima_CHS_Patch_v1.0.zip 基础包。
+在本源码仓库目录打开 PowerShell，执行（替换基础包路径）：
 
-【仅使用“模糊/多语种搜索插件”，不使用本汉化补丁的方法】
-如果你只想体验增强搜索功能，不想使用本套汉化文本，请按以下两种情况操作：
+.\tools\build_and_install.ps1 -GameDir 'D:\SteamLibrary\steamapps\common\Am I Nima' -BaseZip 'C:\Downloads\Am_I_Nima_CHS_Patch_v1.0.zip'
 
-▶ 情况一：你已安装其他作者的 BepInEx + XUnity 翻译补丁（中文或其他语言）
-  只需要从本压缩包里单独取出：
-    BepInEx\plugins\NimaChineseSearch.dll
-  复制到你游戏目录对应的 BepInEx\plugins\ 文件夹中即可。
-  插件启动时会自动读取你现有补丁（BepInEx\Translation\任意语言\Text\*.txt）里的译文作为搜索索引，自动适配你当前的翻译版本。
+已有完整 BepInEx / XUnity / 字体运行时时，可省略 -BaseZip。
+脚本自动寻找 Roslyn 编译器，编译单文件插件，再同步词库、贴图和配置；成功会显示 Compile PASS / Install PASS。
+仅当目标目录已有 2.0.0.0 插件时，才可加 -SkipCompile 只同步数据。
+只解压 v1.0 基础包得到的仍是旧补丁；源码包本身不含运行时、字体和 DLL。
+游戏更新后请重新编译并检查效果。
 
-▶ 情况二：你想游玩英文原版，但希望搜索框也能直接搜中文（或模糊搜英文词卡）
-  将压缩包解压到游戏根目录后，删除以下文件/文件夹即可保留原版英文界面，仅启用搜索增强：
-    1. 删除根目录的 arialuni_sdf_u2022
-    2. 删除 BepInEx\plugins\XUnity.AutoTranslator 文件夹
-    3. 删除 BepInEx\Translation\zh\Text\ 下的 02_Speakers.txt、03_UI_and_Regex.txt、04_Dialogue_and_Choices.txt
-       （保留 01_Elements.txt 作为中文搜索词库索引；若只需要英文增强模糊搜索，也可一并删除）
-  * 注：若游戏提示输入框无法显示汉字或显示异常，可保留根目录的 arialuni_sdf_u2022 与 XUnity 插件，仅清空 Translation\zh\Text\ 中不想翻译的文件，或自行编写自定义词表放入 Text 目录。
+【操作】
+游戏语言设为 English，正常启动游戏。
+- 默认：纯中文词卡、中文日记。
+- F8：词卡显示“中文 + 英文原词”，日记显示英文原图；再次按下恢复中文。每次启动默认中文。
+- Alt+T：切换 XUnity 管理的剧情、系统 UI 原文与译文；词卡和日记使用 F8。
+- 搜索例子：“妈”匹配“妈妈”，“番茄 男”匹配“番茄男孩”，“海学家”匹配“海洋生物学家”。英文及原版同义词仍可用。
+探索中的英文双关线索与冷笑话原梗已保留，可按需要自行推理。
 
-【卸载方法】
-删除游戏根目录下的 BepInEx 文件夹、winhttp.dll、doorstop_config.ini、arialuni_sdf_u2022（及 .doorstop_version）即可瞬间恢复纯正英文原版，不影响任何游戏存档。
+【临时目录演练】
+通过 -ManagedDir 引用真实游戏 DLL，只往临时目录安装补丁：
 
-【开源组件与致谢】
-- 框架支持：BepInEx 5.x & XUnity.AutoTranslator
-- 词库搜索增强：NimaChineseSearch (Harmony) by Azure & Google Gemini
-- 特别鸣谢：Google Gemini（全流程技术架构设计与指导）、Gemini 4 Carbon（文本本地化辅助）
+$trial = Join-Path $env:TEMP 'nima-chs-v2-trial'
+.\tools\build_and_install.ps1 -GameDir $trial -ManagedDir 'D:\SteamLibrary\steamapps\common\Am I Nima\Am I Nima_Data\Managed' -BaseZip 'C:\Downloads\Am_I_Nima_CHS_Patch_v1.0.zip'
+
+临时目录不含游戏本体；实际启动效果需在游戏中检查。
+
+【单独使用搜索增强】
+插件索引 BepInEx\Translation\<语言>\Text\*.txt；zh 目录还提供 v2 中文词卡显示。
+只想用中文搜索、保留英文画面：把 01_Elements.txt 放到 Translation\search\Text\，移除本补丁的 Translation\zh 和 XUnity 翻译插件，保留 BepInEx 与 NimaChineseSearch.dll。
+此模式不替换词卡及日记，输入框汉字仍需要字体支持。
+
+【配置与问题排查】
+- 保持 MaxCharactersPerTranslation=2500。
+- 保持 EnableTextureTranslation=False 和 EnableTextureScanOnSceneLoad=False，日记无需全局贴图扫描。
+- 中文字体回退由基础包 arialuni_sdf_u2022 提供。
+- 日记文件：BepInEx\Translation\zh\Texture\DiaryPages.png。
+- 日志：BepInEx\LogOutput.log，可查 NimaChineseSearch v2.0.0 loaded、F8 状态及加载错误。
+- 完整的校验命令、词库目录和日记重建方法见 README.md。
+
+【卸载】
+移除本补丁安装的 BepInEx、winhttp.dll、doorstop_config.ini、arialuni_sdf_u2022、.doorstop_version 即可恢复原版，存档不在这些路径中。
+如有其他 BepInEx 插件，保留共用运行时，只移除本补丁插件、词库、贴图并恢复原翻译配置。
+
+【开源组件】
+BepInEx 5.x / XUnity.AutoTranslator / Harmony。
+问题反馈：https://github.com/Boolean137/Am-I-Nima-CHS/issues

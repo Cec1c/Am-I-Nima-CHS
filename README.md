@@ -1,106 +1,129 @@
 <div align="center">
 
-# 《Am I Nima》简体中文汉化补丁 & 中文模糊搜索插件
+# 《Am I Nima》简体中文汉化补丁 v2.0
 
-**无需修改游戏原文件的轻量级外挂汉化方案 · 附带自研中文模糊搜索插件**
-
-![Release](https://img.shields.io/badge/Release-v1.0-32e79a?style=flat-square)
+![Source](https://img.shields.io/badge/Source-v2.0-32e79a?style=flat-square)
 ![Framework](https://img.shields.io/badge/Framework-BepInEx_5.x_%2B_XUnity-blue?style=flat-square)
-![Search Plugin](https://img.shields.io/badge/Plugin-NimaChineseSearch-orange?style=flat-square)
-![PRs Welcome](https://img.shields.io/badge/PRs-Welcome-brightgreen?style=flat-square)
-![License](https://img.shields.io/badge/License-MIT-lightgrey?style=flat-square)
+![Plugin](https://img.shields.io/badge/NimaChineseSearch-2.0.0-orange?style=flat-square)
+[![License](https://img.shields.io/badge/License-MIT-lightgrey?style=flat-square)](LICENSE)
 
-[**📥 点击前往下载最新版补丁 (.zip)**](https://github.com/Boolean137/Am-I-Nima-CHS/releases/latest) · [**🐛 报错 / 纠错反馈 (Issues)**](https://github.com/Boolean137/Am-I-Nima-CHS/issues) · [**🤝 参与词典完善 (Pull Requests)**](https://github.com/Boolean137/Am-I-Nima-CHS/pulls)
+简体中文剧情、系统界面与日记，支持中文模糊搜索和 F8 词卡双语对照。
+
+[安装与构建](#安装与构建) ｜ [操作说明](安装与使用说明.txt) ｜ [发行包](https://github.com/Boolean137/Am-I-Nima-CHS/releases) ｜ [问题反馈](https://github.com/Boolean137/Am-I-Nima-CHS/issues)
 
 </div>
 
----
+> [!NOTE]
+> 本页介绍 v2.0 源码。`Am_I_Nima_CHS_Patch_v1.0.zip` 是构建时使用的基础运行时包；只解压它仍是 v1.0。源码包不包含 BepInEx、中文字体或编译后的 DLL，需按下方步骤安装。
+
+## v2.0 补全了什么
+
+| 内容 | 本次更新 |
+| --- | --- |
+| 探索与剧情 | 补齐审计清单中的 73 条探索交互、66 条 Ink 剧情/心理/结局文本，保留富文本和语音指令 |
+| 词卡 | 保留原有 445 条译名，新增 19 条缺失词卡和 4 条空格变体 |
+| 系统界面 | 补齐 166 条非人名 UI 清单条目：暂停、设置、存读档、教程、排序、历史记录、结局与梦境提示；制作人员真实姓名保留原文 |
+| 日记 | 简体中文手写体正文、底部注释与涂鸦；F8 可对照英文原图 |
+| 长文本 | 翻译字符上限由 200 提高到 2500，解决长台词被跳过的问题 |
+| 分类筛选 | 将中文显示类别临时转换为游戏内部英文类别，筛选结束后恢复显示文字 |
+
+新增剧情保存在 `05_Exploration_and_Extra.txt`，原 `04_Dialogue_and_Choices.txt` 保持不变。此处的覆盖数对应源码与资产审计清单。
+
+## 游玩与解谜
+
+游戏语言设为 **English**。默认显示纯中文词卡；按 **F8** 显示“中文译名 + 英文原词”，再次按下恢复纯中文。已显示的词卡和后续出现的词卡都随模式变化，内部英文词语、组合逻辑与存档键保持不变。模式在每次启动游戏时恢复默认。
+
+日记也跟随 F8：中文模式显示重绘图，双语模式显示英文原图。探索中的英语双关线索保留英文，恐龙冷笑话附简短原梗，便于自行推理。说明文档不列出密码答案。
+
+**Alt+T** 是 XUnity 的原文/译文切换键，用于剧情和 UI 文本。词卡和日记由本插件管理，使用 F8 对照。
+
+搜索保留原版英文及同义词命中，并支持：
+
+- 中文全词或部分字：`妈妈`、`妈`。
+- 空格多词：`番茄 男`。
+- 跳字子序列：`海学家` 匹配 `海洋生物学家`。
+- 英文原词及忽略部分标点的匹配。
+
+## 安装与构建
+
+需要 Windows、已安装的游戏、.NET SDK（包含 Roslyn 编译器）以及 v1.0 基础包。关闭游戏后，在仓库目录打开 PowerShell：
+
+```powershell
+.\tools\build_and_install.ps1 `
+  -GameDir 'D:\SteamLibrary\steamapps\common\Am I Nima' `
+  -BaseZip 'C:\Downloads\Am_I_Nima_CHS_Patch_v1.0.zip'
+```
+
+将 `BaseZip` 改为实际下载路径。游戏目录已有完整运行时时可省略 `-BaseZip`。脚本自动选择已安装的稳定版 .NET SDK，引用游戏的 Managed DLL 直接编译单文件插件，然后同步词库、日记图和配置，并校验安装文件的 SHA256。成功时输出 `Compile PASS` 和 `Install PASS`。
+
+脚本不会修改游戏的 `Assembly-CSharp.dll` 或其他原版资产；安装文件位于 `BepInEx` 及运行时加载器/字体路径。再次执行会更新本补丁的同名文件和翻译配置。已有 **2.0.0.0** 插件时可加 `-SkipCompile`，仅同步数据；该选项不会把旧插件当作 v2.0 使用。
 
 > [!IMPORTANT]
-> **下载提示**：进入 [**Releases 下载页**](https://github.com/Boolean137/Am-I-Nima-CHS/releases/latest) 后，请下载 **Assets** 里的 **`Am_I_Nima_CHS_Patch_v1.0.zip`**，**切勿下载** `Source code (zip)`！  
-> *国内玩家若访问 GitHub 较慢，可使用 Steam++ (Watt Toolkit) 加速。*
+> 构建需要游戏当前版本的 `Am I Nima_Data\Managed`。更新游戏后应重新编译并确认运行效果。保持 `EnableTextureTranslation=False` 和 `EnableTextureScanOnSceneLoad=False`；日记由插件定点替换，无需开启全局贴图扫描。
 
----
+### 在临时目录演练
 
-## 📊 汉化进度一览
+通过 `-ManagedDir` 引用现有游戏 DLL，无需复制整个游戏。以下命令只把补丁安装到临时目录：
 
-| 模块 | 状态 | 说明 |
-| :--- | :---: | :--- |
-| **主线/分支剧情对话 & 选项** | ✅ 100% | 全部 **11,263** 条台词与对话选项精翻校对完成 |
-| **核心概念词卡 (Elements)** | ✅ 100% | 全部 **445** 个词汇卡片统一术语 |
-| **主菜单 / 读档存档 / 动态正则** | ✅ 完成 | 包含天数、轮回、游玩时长、词汇数动态文本 |
-| **中文 & 模糊搜索增强** | ✅ 完成 | 内置自研 `NimaChineseSearch.dll`，支持搜中文与跳字模糊匹配 |
-| **部分次要系统 UI** | 🟡 暂未汉化 | 如暂停菜单 (`RESUME`/`MAIN MENU`)、设置页 (`GAMEPLAY`/`AUDIO`)、搜索栏 `Search...` 及部分悬浮提示 (`Word History`) 等，不影响游玩 |
-
-> [!NOTE]
-> 作者本人目前暂无继续补齐上述剩余次要 UI 文本的计划。本仓库已开源全部词典文件，**非常欢迎有兴趣的朋友提交 PR 或 Issue 一起把补丁打磨得更完美！**
-
----
-
-## ✨ 核心特性
-
-- 🔍 **自研搜索插件 (`NimaChineseSearch.dll`)**：
-  - 原版仅支持英文关键词搜索，本插件在底层挂载 Harmony Hook，完美支持：
-    - **中文精确搜索**：搜 `妈妈` → 命中 `妈妈`
-    - **中文部分字匹配**：搜 `妈` → 命中 `妈妈`
-    - **空格多词 & 跳字模糊匹配**：搜 `番茄 男` → 命中 `番茄男孩`；搜 `海学家` → 命中 `海洋生物学家`
-    - **英文原词兼容**：依然保留全部英文原词与游戏自带同义词搜索
-- 🛡️ **免疫游戏小更新**：基于 `BepInEx + XUnity.AutoTranslator` 运行时注入，**零修改游戏原文件**，Steam 更新后不易失效。
-- 📂 **模块化词典结构**：词库拆分为 `01_Elements.txt`、`02_Speakers.txt`、`03_UI_and_Regex.txt`、`04_Dialogue_and_Choices.txt`，方便查错与社区协作。
-
----
-
-## 📦 安装与卸载
-
-### 安装完整汉化
-1. 在 Steam 游戏库右键《Am I Nima》→ **管理** → **浏览本地文件**，打开游戏根目录（`Am I Nima.exe` 所在目录）。
-2. 将 `Am_I_Nima_CHS_Patch_v1.0.zip` 内的**所有文件与文件夹**直接解压覆盖到游戏根目录。
-3. 直接启动游戏即可游玩！
-
-### 卸载还原
-删除游戏根目录下的 `BepInEx` 文件夹、`winhttp.dll`、`doorstop_config.ini`、`arialuni_sdf_u2022`（以及 `.doorstop_version` 如有），即可秒还原为纯正原版，**不会影响任何游戏存档**。
-
----
-
-## 🧩 进阶：只使用“中文/模糊搜索插件”，不用本汉化补丁
-
-<details>
-<summary><b>👉 点击展开：单独使用搜索功能的两种方法</b></summary>
-
-#### 情况一：你在使用其他作者的 `BepInEx + XUnity` 翻译补丁（中文或其他语言）
-只需从本补丁压缩包内单独取出：
-```text
-BepInEx/plugins/NimaChineseSearch.dll
+```powershell
+$trial = Join-Path $env:TEMP 'nima-chs-v2-trial'
+.\tools\build_and_install.ps1 `
+  -GameDir $trial `
+  -ManagedDir 'D:\SteamLibrary\steamapps\common\Am I Nima\Am I Nima_Data\Managed' `
+  -BaseZip 'C:\Downloads\Am_I_Nima_CHS_Patch_v1.0.zip'
 ```
-放入你游戏目录对应的 `BepInEx/plugins/` 文件夹即可。插件会自动扫描 `BepInEx/Translation/<任意语言>/Text/*.txt` 并自适应你的词库译名。
 
-#### 情况二：你想游玩英文原版，但希望搜索框能用中文（或模糊英文）搜词卡
-将本压缩包解压到游戏根目录后，删除以下文件即可保留英文界面，仅启用搜索增强：
-1. 删除根目录的 `arialuni_sdf_u2022`
-2. 删除 `BepInEx/plugins/XUnity.AutoTranslator` 文件夹
-3. 删除 `BepInEx/Translation/zh/Text/` 下的 `02_Speakers.txt`、`03_UI_and_Regex.txt`、`04_Dialogue_and_Choices.txt`  
-   *(保留 `01_Elements.txt` 作为中文搜索索引；若只需英文模糊搜索，也可一并删除)*
+临时安装不含游戏可执行程序。实际运行时可查看 `BepInEx\LogOutput.log` 中的 `NimaChineseSearch v2.0.0 loaded`、F8 状态和加载错误。
 
-</details>
+### 卸载
 
----
+移除本补丁安装的 `BepInEx`、`winhttp.dll`、`doorstop_config.ini`、`arialuni_sdf_u2022` 和 `.doorstop_version` 可恢复原版。存档不在这些路径中。若同时安装了其他 BepInEx 插件，保留共用运行时，只移除本补丁插件、词库与贴图，并恢复原翻译配置。
 
-## 📸 实机效果预览
+## 单独使用搜索增强
 
-<!-- 小技巧：在 GitHub 网页编辑 README.md 时，直接把游戏截图从电脑拖到这里，GitHub 会自动帮你上传生成图片链接！ -->
+插件仍会索引 `BepInEx/Translation/<语言>/Text/*.txt`，支持现有多语种词库。`zh` 目录还用于 v2 的中文词卡显示；词卡字体依赖基础包提供的 XUnity 字体回退。
 
----
+希望保持英文画面、只增加中文搜索时：将 `01_Elements.txt` 放到 `BepInEx/Translation/search/Text/`，移除本补丁的 `Translation/zh` 目录和 XUnity 翻译插件，保留 BepInEx 与 `NimaChineseSearch.dll`。此时没有中文词卡显示和日记替换；输入框汉字仍需字体支持。其他语言词库的既有搜索行为保持兼容。
 
-## 🤝 参与共建（欢迎完善剩余 UI）
+## 维护与验证
 
-1. 想补充设置菜单、暂停按钮等剩余英文 UI 翻译？直接点击进入本仓库的 [`zh/Text/03_UI_and_Regex.txt`](zh/Text/03_UI_and_Regex.txt)，点右上角小铅笔在线补充 `英文=中文` 并提交 **Pull Request** 即可。
-2. `NimaChineseSearch.cs` 插件源码已在本仓库完全开源，欢迎安全审计或二次开发。
+| 路径 | 用途 |
+| --- | --- |
+| `zh/Text/01_Elements.txt` | 词卡译名与中文显示首选项 |
+| `zh/Text/02_Speakers.txt` | 说话人 |
+| `zh/Text/03_UI_and_Regex.txt` | 系统 UI、教程与动态文本正则 |
+| `zh/Text/04_Dialogue_and_Choices.txt` | 原版主剧情词库 |
+| `zh/Text/05_Exploration_and_Extra.txt` | 新增探索与漏翻剧情 |
+| `NimaChineseSearch.cs` | 搜索、分类保护、F8 和日记替换；无需 NuGet |
+| `config/AutoTranslatorConfig.ini` | 随补丁安装的翻译配置 |
+| `tools/validate_translations.py` | 覆盖率、转义、标签、重复键及原主词库校验 |
 
----
+词库使用 UTF-8 无 BOM；内部等号写作 `%3D`，换行写作字面 `\n`，回车写作 `\r`。原生开放标签按原文顺序保留，校验报告会列出其来源行。权威审计清单由游戏资产提取，保存在仓库外：
 
-## 👥 制作与致谢
+```powershell
+python .\tools\validate_translations.py --manifest 'C:\audit\missing_texts_manifest.json'
+.\tools\test_plugin.ps1 -InstalledDir $trial `
+  -ManagedDir 'D:\SteamLibrary\steamapps\common\Am I Nima\Am I Nima_Data\Managed'
+```
 
-- **制作 / 统筹 / 校对**：**Azure**
-- **技术顾问与流程指导**：**Google Gemini**
-- **文本本地化辅助**：**Gemini 4 Carbon**
-- **底层开源项目**：[BepInEx](https://github.com/BepInEx/BepInEx) · [XUnity.AutoTranslator](https://github.com/bbepis/XUnity.AutoTranslator) · [Harmony](https://github.com/pardeike/Harmony)
+插件离线测试读取真实游戏类型，覆盖搜索匹配、类别转换/恢复和目标方法签名。F8 按键、异步本地化、文字布局及日记显示需在游戏中验收。
+
+日记图由 Pillow 确定性生成，默认使用 Windows 的 `STKAITI.TTF` 与 `FZSTK.TTF`。官方空白底图不随源码提供；从游戏资产取得 `ja_BlankDiary.png` 后可重建：
+
+```powershell
+python -m pip install Pillow
+python .\tools\generate_diary_png.py --base 'C:\audit\ja_BlankDiary.png'
+```
+
+可用 `--font`、`--graffiti-font` 指定字体，用 `--output` 指定输出路径。生成后应检查图中文字和位置；更换字体会改变排版。
+
+欢迎通过 [Issues](https://github.com/Boolean137/Am-I-Nima-CHS/issues) 反馈漏翻、错译和布局问题，附英文原文与所在场景；词库修订可提交 [Pull Request](https://github.com/Boolean137/Am-I-Nima-CHS/pulls)。
+
+## 制作与致谢
+
+- 制作 / 统筹 / 校对：Azure
+- 技术顾问与流程指导：Google Gemini
+- 原版文本本地化辅助：Gemini 4 Carbon
+- 开源组件：[BepInEx](https://github.com/BepInEx/BepInEx)、[XUnity.AutoTranslator](https://github.com/bbepis/XUnity.AutoTranslator)、[Harmony](https://github.com/pardeike/Harmony)
+
+仓库代码沿用 [MIT 许可证](LICENSE)；游戏素材及所需运行时、字体的权利归各自权利人所有。

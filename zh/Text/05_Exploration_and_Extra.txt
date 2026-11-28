@@ -1,0 +1,243 @@
+# v2.0 探索与补充剧情；原生开放标签按 #854 保留。
+
+# Bedroom/Door
+[pic%3D2] It's locked...=[pic%3D2] 锁住了……
+
+# Bedroom/Window
+I wonder what’s out there.=不知道外面有什么。
+
+# Bedroom/Knock For Mom
+Should I knock for mom?=要敲门叫妈妈吗？
+
+# Bedroom/Drawer/Birthday Card
+“Happy birthday to my dear Nima!”=“亲爱的妮玛，生日快乐！”
+“It’s hard to believe that little girl I once knew is growing up so fast!”=“真不敢相信，当年的小姑娘这么快就长大了！”
+“Have a sweet 13! I look forward to your visits for many years to come!”=“愿你的十三岁甜甜蜜蜜！希望以后你也常来看我！”
+“Wishing you the best now, and forever.” - Pearl.=“愿你一切都好，现在如此，永远如此。”——珀尔。
+A birthday card from an old friend.=一位老朋友送来的生日贺卡。
+
+# Bedroom/Drawer/Polaroid
+I was his child, and I was her child,=我是他的孩子，也是她的孩子，
+
+# Bedroom/Drawer/Koi Drawing
+“James Pond”=“詹姆斯·庞德（James Pond）”
+
+# Bedroom/Lamp
+A lava lamp\r.=一盏熔岩灯。
+
+# Bedroom/Desk/Stationary
+Well… That’s not going anywhere!=好吧……它还真是“文”丝不动！
+
+# Bedroom/Shelf/Book 1
+This book used to be so relatable... Now I just think he's a loser.=以前读这本书特别有共鸣……现在只觉得这家伙是个窝囊废。
+
+# Bedroom/Shelf/Book 3 Chinese
+Even after all those years of studying... My mandarin still sucks.=学了这么多年……我的普通话还是烂透了。
+
+# Bedroom/Shelf/PaleobiologyBook
+Understanding Paleobiology by Helen Tamerlane=《古生物学导论》，海伦·帖木儿著
+
+# Bedroom/Shelf/DinoJoke
+101 Dinosaur jokes that’ll have your friends ROARING by JP=《101个让朋友笑到咆哮的恐龙冷笑话》，JP著
+How do dinosaurs pay their bills?=恐龙付账时用什么？
+With tyrannosaurus checks!=霸王龙支票，霸气买单！（Tyrannosaurus checks，支票梗）
+What do you get when a dinosaur crashes his car?=恐龙开车撞了，会变成什么龙？
+Tyrannosaurus wrecks!=霸王“撞”龙！（Tyrannosaurus wrecks，撞车梗）
+What did the dinosaur get after an eye check up?=恐龙查完视力，得戴上什么？
+Tyrannosaurus specs!=霸王龙眼镜，看谁还敢说它眼小！（Tyrannosaurus specs，眼镜梗）
+What did the dinosaur send to another dinosaur?=恐龙给另一只恐龙发什么？
+A tyrannosaurus text!=霸王龙短信，一条就让你震动！（Tyrannosaurus text，短信梗）
+What do dinosaurs do at the gym?=恐龙去健身房干什么？
+Tyrannosaurus flex!=霸王龙秀肌肉，胳膊再短也得秀！（Tyrannosaurus flex，秀肌肉梗）
+What is a dinosaur vampire’s favourite meal?=吸血鬼恐龙最爱吃什么？
+Tyrannosaurus necks!=霸王龙脖子，越长越够喝！（Tyrannosaurus necks，脖子梗）
+How does a dinosaur lawyer refute a faulty claim in court?=恐龙律师在法庭上怎么反驳歪理？
+They tyrannosaurus objects!=“我反对！”——霸王龙式咆哮！（Tyrannosaurus objects，反对梗）
+What does a dinosaur get when they say NO to drugs?=恐龙拒绝毒品，会赢得什么？
+Tyrannosaurus respect!=霸王龙级的尊重！（Tyrannosaurus respect，尊重梗）
+What does a responsible dinosaur do before marriage?=负责任的恐龙结婚前会做什么？
+Practice tyrannosaurus safe-sex!=做好安全措施，别一不小心“龙”出人命！（Tyrannosaurus safe-sex，安全性行为梗）
+
+# Bedroom/Desk/Porpoise Poster
+I wonder what <i>my</i> purpose is...=鼠海豚有它的“鼠”命，那<i>我</i>的人生使命是什么呢……（porpoise / purpose）
+
+# Bedroom/Desk/Sticky Note 1
+"-milk -rice -coffee -TOMATOES!!"=“-牛奶 -大米 -咖啡 -番茄！！”
+
+# Bedroom/Desk/Sticky Note 2
+"help mom file taxes"=“帮妈妈报税”
+
+# Bedroom/Desk/Sticky Note 3
+"DUM BASS"=“蠢鲈鱼（DUM BASS）”
+
+# Bedroom/Desk/Save the Whales Poster
+"Save the Whales"=“拯救鲸鱼”
+
+# Bathroom Door
+"Unlocked the washroom for you - Mom"=“卫生间的门替你开了——妈妈”
+
+# Locker
+My old locker... I can't remember the password...=我的旧储物柜……想不起密码了……
+
+# Dead Bug
+It doesn't seem that bad. I think he's faking it.=看着没那么严重。我觉得它在装死。
+
+# Washroom/Mirror
+She looks nothing like me...=她看起来一点也不像我……
+
+# Washroom/Toilet/Plant
+This plant has been dying since the day mom got it.=这盆植物从妈妈买回来的那天起，就一直半死不活的。
+Oh, there's something buried in the dirt.=咦，土里埋着什么东西。
+Silly Nima… You can’t grow a paper tree by planting paper.=傻妮玛……把纸埋进土里，是长不出纸树的。
+
+# Washroom/Soap
+My skin feels slippery. Interesting...=皮肤摸起来滑溜溜的。真有意思……
+
+# Washroom/Comb
+I can never remember which way my hair parts the best.=我总记不住头发往哪边分最好看。
+
+# Boiler/Door
+Peering down you see the door is old and as such has one of those old locks on it that you can see right through.=你低头细看，这扇门很旧，门上也是老式锁，能从锁眼直接看穿过去。
+
+# Washroom/Painting
+Ugh... This podunk town.=唉……这个破地方。
+
+# Washroom/Laundry/TieDieShirt
+I’m from the hippie part of Kits, not the rich part. Mom hated it but Dad was a part of a local environmental action group.=我住在基茨的嬉皮士区，可不是富人区。爸爸参加过当地的环保行动组织，妈妈可讨厌这事了。
+
+# Washroom/Laundry/CargoPants
+You don’t care for the trends. The best clothing is practical. The kind of thing you could wear on the bus and then run up a mountain in.=你不在乎流行。衣服还是实用最好，穿着能坐公交，下了车还能直接爬山。
+
+# Washroom/Mirror/FriendshipNecklace
+Mom always takes the side that says best, and I always take the side that says friends.=妈妈总拿写着“best”的那半边，我总拿写着“friends”的那半边。合在一起就是“最好的朋友”。
+
+# Washroom/Mirror/Toothbrush
+Hm. Which one is mine? One of these I dropped in the toilet, the other is new.=嗯，哪支是我的来着？一支被我掉进过马桶，另一支是新的。
+
+# Washroom/InnerMirror/SalmonSalve
+Nice and cool and an achy joint.=冰冰凉凉的，正好敷在酸痛的关节上。
+Dad used to have a shirt with the logo on it, Mom hated it, said he was endorsing magic or something. I think it’s neat looking.=爸爸以前有件印着这个标志的衣服。妈妈讨厌它，说他在给什么巫术站台。我倒觉得挺好看。
+
+# Washroom/InnerMirror/GlycialGel
+All the power of an arctic glacier applied directly to the chest. Helps stop a cough— <wiggle>cold</wiggle>.=把整座北极冰川的威力直接敷在胸口。让咳嗽彻底——<wiggle>冷</wiggle>静下来。
+
+# Washroom/InnerMirror/Painkillers
+‘Acetaminophen’ Weird. It sounds like one of the fossils Mom studies for work.=“对乙酰氨基酚”。好怪，听起来像妈妈研究的某种化石。
+If it were, it would be the apex predator for <wiggle>pain<wiggle>.=要真是，那它一定是专门捕食<wiggle>疼痛<wiggle>的顶级掠食者。
+
+# Washroom/InnerMirror/Bandages
+Oh nice… Lets change the bandages.=哦，太好了……换个创可贴吧。
+I’m not hurt or anything, I just think they look cool. Without them my knees just look kind of empty.=我又没受伤，就是觉得贴着好看。不贴的话，膝盖上总觉得空荡荡的。
+
+# Washroom/InnerMirror/Chapstick
+Tastes like candy.=尝起来像糖果。
+
+# Washroom/InnerMirror/Tips
+I was born with the gene that makes my earwax dry.=我天生就带着让耳屎变干的基因。
+Apparently, that also means my sweat doesn’t get stinky.=据说这也意味着我流汗不会臭。
+
+# Washroom/Toilet/BeyondBook
+Hm. I could probably do that too.=嗯，这个我应该也做得到。
+It’s not that special=也没什么了不起的。
+How weird do you have to be to make it into here? Like what if I could touch my toes…standing up!=得有多奇葩才能被写进这本书啊？比如我能摸到脚趾……站着摸！
+Hey, there is something stuck to the page...=咦，书页上粘着什么东西……
+
+# Washroom/Toilet/Hairdryer
+I hate drying my hair. It takes too long and my arm gets tired.=我讨厌吹头发。太费时间，胳膊还酸。
+I wish I was bald!=真想当个光头！
+
+# Washroom/Bathtub/Glove
+But, most of the time I just used them to clean the house.=不过，大多数时候我都是戴着它们打扫房子。
+
+# Washroom/Bathtub/Wiper
+To prevent mold build up on the walls - oh, wait…=防止墙上长霉——哦，等等……
+
+# New Conversation 104
+Hide=藏起来
+
+# Ink：完整键及 HandleRichText 去掉前导换行标签后的键
+<br><br><shake> Please don't=<br><br><shake> 求你别这样
+<shake> Please don't=<shake> 求你别这样
+<br><br><shake>Skin melts and bubbles and chars and burns.=<br><br><shake>皮肤融化、起泡、焦黑、燃烧。
+<shake>Skin melts and bubbles and chars and burns.=<shake>皮肤融化、起泡、焦黑、燃烧。
+<br><br><shake>Tick tick, hum of the earth, wish I could sleep, wish I could die=<br><br><shake>滴答，滴答，大地嗡鸣，真想睡去，真想死去
+<shake>Tick tick, hum of the earth, wish I could sleep, wish I could die=<shake>滴答，滴答，大地嗡鸣，真想睡去，真想死去
+<br><br>Be nothing again.=<br><br>重新归于虚无。
+Be nothing again.=重新归于虚无。
+<br><br>I want you to eat yourself, Nima.=<br><br>我要你把自己吃掉，妮玛。
+I want you to eat yourself, Nima.=我要你把自己吃掉，妮玛。
+<br><br>It pools on the table as she excavates your frontal lobe.=<br><br>她挖出你的额叶，血在桌上积成一摊。
+It pools on the table as she excavates your frontal lobe.=她挖出你的额叶，血在桌上积成一摊。
+<br><br>It runs from your fins up the to the back of your head.=<br><br>它从你的鳍一路蔓延到后脑。
+It runs from your fins up the to the back of your head.=它从你的鳍一路蔓延到后脑。
+<br><br>It would be nice to sink to the bottom of the ocean.=<br><br>沉到海底，应该会很舒服吧。
+It would be nice to sink to the bottom of the ocean.=沉到海底，应该会很舒服吧。
+<br><br>Knives cut through your skin, she pries the flesh open with a pair of tongs.=<br><br>刀刃切开你的皮肤，她用钳子撬开血肉。
+Knives cut through your skin, she pries the flesh open with a pair of tongs.=刀刃切开你的皮肤，她用钳子撬开血肉。
+<br><br>Let go of all these memories.=<br><br>放下所有这些记忆。
+Let go of all these memories.=放下所有这些记忆。
+<br><br>Looking... looking.=<br><br>找啊……找啊。
+Looking... looking.=找啊……找啊。
+<br><br>She will kill you.=<br><br>她会杀了你。
+She will kill you.=她会杀了你。
+<br><br>Soon, it will be your new home.=<br><br>很快，这里就会成为你的新家。
+Soon, it will be your new home.=很快，这里就会成为你的新家。
+<br><br>Whiskers trusted you.=<br><br>胡须曾经那么信任你。
+Whiskers trusted you.=胡须曾经那么信任你。
+<br><br>You can smell its fear.=<br><br>你闻得到它的恐惧。
+You can smell its fear.=你闻得到它的恐惧。
+<br><br>You crush your skull with your front teeth.=<br><br>你用门牙咬碎自己的头骨。
+You crush your skull with your front teeth.=你用门牙咬碎自己的头骨。
+<br><br>You feel your blood pool around the edges of your tongue.=<br><br>你感觉血液在舌头边缘积聚。
+You feel your blood pool around the edges of your tongue.=你感觉血液在舌头边缘积聚。
+<br><br>You look deeply into your flesh.=<br><br>你凝视着自己的血肉深处。
+You look deeply into your flesh.=你凝视着自己的血肉深处。
+<br><br>You pop the rest of the body into your mouth.=<br><br>你把身体剩下的部分塞进嘴里。
+You pop the rest of the body into your mouth.=你把身体剩下的部分塞进嘴里。
+<br><br>You recreate your memory in her mind.=<br><br>你在她的脑海中重现自己的记忆。
+You recreate your memory in her mind.=你在她的脑海中重现自己的记忆。
+<br><br>You remember how your blood weeps from your eye socket.=<br><br>你记起鲜血如何从你的眼窝里淌出，仿佛泪水。
+You remember how your blood weeps from your eye socket.=你记起鲜血如何从你的眼窝里淌出，仿佛泪水。
+<br><br>You thrash inside the brain.=<br><br>你在大脑里拼命挣扎。
+You thrash inside the brain.=你在大脑里拼命挣扎。
+<br><br>You want to escape.=<br><br>你想逃。
+You want to escape.=你想逃。
+<br><br>You would like to taste.=<br><br>你想尝一尝。
+You would like to taste.=你想尝一尝。
+<i>(Mom... NO! please, I'm still alive!)=<i>（妈妈……不要！求你了，我还活着！）
+<i><size%3D75%>(What are you doing... What is that squirming on my cheek!?)=<i><size%3D75%>（你在干什么……什么东西在我脸上蠕动！？）
+<size%3D75%>(Mom...)=<size%3D75%>（妈妈……）
+<size%3D75%>Why are we in the basement?=<size%3D75%>我们为什么在地下室？
+All you can do is look up.=你唯一能做的，就是抬头看。
+As you watch the scene play out in front of you, your vision blurs and your breathing stalls with each laborious inhale.=眼前的一幕继续上演，你的视线渐渐模糊，每一次艰难的吸气都让呼吸近乎停滞。
+Blood drips from an eye socket like viscous tears onto your paralyzed body.=血像黏稠的泪，从眼窝滴落在你瘫痪的身体上。
+Death was something that came naturally to you, but you always crawled back.=死亡对你来说自然而然，可你总会爬回来。
+For a moment, you were elated. All the pain, all the trials and humiliation was worth it if it meant you could be free.=有那么一瞬，你欣喜若狂。只要能获得自由，所有的痛苦、磨难和屈辱就都值得。
+Guilt wouldn’t help the situation anyways.=反正内疚也改变不了什么。
+It brings you a sick relief to realize you don’t feel guilt for what you’ve done to her.=意识到自己对她做下的一切竟没让你内疚，你反而生出一种病态的宽慰。
+It’s an uncanny sensation, going from pulling to being the one pulled out.=从把东西拉出来的人，变成被拉出来的那个，感觉说不出的诡异。
+It’s nice though, to be left with no options.=不过，没有选择倒也不错。
+It’s nice to finally stop running=终于不用再逃了，真好
+MOM: {voice a%3D1}<shake a%3D.1 d%3D.3>You really <i>were</i> hungry.</shake>=妈妈：{voice a%3D1}<shake a%3D.1 d%3D.3>你<i>还真是</i>饿坏了。</shake>
+MOM: {voice a%3D1}<size%3D75%>You usually hate my cooking.=妈妈：{voice a%3D1}<size%3D75%>你平时最讨厌我做的菜了。
+Panic seizes your heart as you are confronted with your mother’s hateful and disgusted gaze.=迎上母亲充满憎恨与厌恶的目光，恐慌攫住了你的心。
+She confines you, helpless, in a jar atop the sink. Worse than her hatred was her dismissal.=她把无力反抗的你关进水槽上的罐子里。比她的憎恨更糟的，是她的漠视。
+So you lay there - an infant breathing its last breath before it even understands it’s alive. You let yourself be cradled in the palm of your own hand.=于是你就这么躺着——一个还没明白自己活着，就将咽下最后一口气的婴儿。你任由自己蜷在自己的掌心里。
+The hand that holds you is still slick with your mother’s brain matter and blood.=托着你的那只手，仍被母亲的脑浆和鲜血浸得滑腻。
+The last thing you feel is a desire to be held by your mother again.=你最后的念头，是想再被妈妈抱一次。
+Then you see your malformed, premature self in your mother’s eyes, and you do not recognize your body.=然后，你从母亲眼中看到了畸形、早产的自己，竟认不出那是自己的身体。
+You can’t make out what she’s saying, it’s all garbled and the sound hurts your ears.=你听不清她在说什么，声音含混不清，刺得耳朵生疼。
+You do not think about it when you wake up, as you have many times before, in your mother’s arms.=当你又一次在母亲怀里醒来，就像过去无数次那样，你没有再去想这件事。
+You feel nauseous with the realization that you’ve paid for your freedom with your life.=意识到自己用生命换来了自由，你一阵恶心。
+You feel untethered and soggy. Fear seizes you as you realize your eyes aren’t working the way you’re used to. Everything is blurred and abstracted.=你浑身湿软，像是无所依附。发现眼睛再也无法像从前那样看东西时，恐惧攫住了你。一切都模糊不清，辨不出形状。
+You feel yourself lifted, and witnessing the scale of everything makes you dizzy.=你感觉自己被托了起来，周围的一切大得让你眩晕。
+You have a strange sense of vertigo when you see yourself in the tub, lifeless, head bowed and unmoving.=看到自己毫无生气地坐在浴缸里，头低垂着，一动不动，你感到一种奇异的晕眩。
+You open your mouth to speak and the only thing you muster up is a wretched, little cough.=你张嘴想说话，却只挤出一声微弱、凄惨的咳嗽。
+You remember feeling afraid.=你记得那种害怕的感觉。
+You remember swimming in dark tidal pools.=你记得自己在幽暗的潮池里游动。
+You see a mangled, gaping monstrosity and you recognize yourself.=你看见一个残破畸形、裂着大口的怪物，认出了那就是自己。
+You try to move and make sense of your surroundings but your entire body is welded together.=你试着动一动，弄清周围的情况，却发现全身像焊死了一样。
+You try to scream, push the glass to the edge and break free, but your limbs and jaw are missing. You wish you could cry.=你想尖叫，想把玻璃罐推到边缘，打碎它逃出去，可你没有四肢，也没有下巴。你真希望自己还能哭出来。
+You watch as she rushes back to the tub, voice raising in desperation.=你看着她冲回浴缸旁，声音在绝望中越来越高。
+You're scared. You don’t want to die.=你很害怕。你不想死。
+You’re desperate for something - for someone to blame for your state of helplessness, but you were holding the knife the entire time.=你拼命想找个理由——找个人，怪罪对方让你落得这般无助。可刀从头到尾都握在你自己手里。

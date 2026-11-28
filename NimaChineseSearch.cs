@@ -4,41 +4,185 @@ using System.IO;
 using System.Reflection;
 using System.Text;
 using BepInEx;
+using BepInEx.Logging;
 using HarmonyLib;
+using TMPro;
+using UnityEngine;
+using UnityEngine.Localization.Components;
+
+[assembly: AssemblyVersion("2.0.0.0")]
+[assembly: AssemblyFileVersion("2.0.0.0")]
 
 namespace NimaChineseSearch
 {
-    [BepInPlugin("com.nima.chinesesearch", "Nima Fuzzy Search", "1.1.0")]
+    [BepInPlugin("com.nima.chinesesearch", "Nima Chinese Search", "2.0.0")]
     public class NimaChineseSearchPlugin : BaseUnityPlugin
     {
         private static readonly Dictionary<string, List<string>> _termsByKey = new Dictionary<string, List<string>>();
+        private static readonly Dictionary<string, string> _displayZhByKey = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         private static readonly char[] _spaceSplit = new char[] { ' ', '\t', '\u3000' };
+        private static readonly Dictionary<string, string> _categoryByZh = new Dictionary<string, string>
+        {
+            { "身体与健康", "Body & Health" }, { "生死", "Life & Death" },
+            { "心理", "Mental" }, { "地点", "Locations" }, { "自然", "Nature" },
+            { "物品", "Objects" }, { "人际关系", "Relationships" },
+            { "预言", "Prophetic" }, { "番茄男孩", "Tomato Boy" }, { "收藏", "Favourite" }
+        };
+        private static bool _bilingualMode;
+        private static ManualLogSource _log;
+        private Harmony _harmony;
+        private static Texture2D _diaryTexture;
+        // A controller may be recreated, or an asset may use a different pivot/PPU.
+        private static readonly Dictionary<Sprite, Sprite> _diaryZhByOriginal = new Dictionary<Sprite, Sprite>();
+        private static readonly Dictionary<Sprite, Sprite> _diaryOriginalByZh = new Dictionary<Sprite, Sprite>();
+        private static bool _diaryLoadAttempted;
 
         private void Awake()
         {
+            _log = Logger;
             LoadTranslations();
-
             try
             {
-                Harmony harmony = new Harmony("com.nima.chinesesearch");
-                Type mgrType = AccessTools.TypeByName("ConceptSearchTermsManager");
-                if (mgrType != null)
-                {
-                    MethodInfo target = AccessTools.Method(mgrType, "IsMatch", new Type[] { typeof(string), typeof(string) });
-                    if (target != null)
-                    {
-                        MethodInfo postfix = typeof(NimaChineseSearchPlugin).GetMethod("IsMatchPostfix", BindingFlags.Static | BindingFlags.NonPublic);
-                        harmony.Patch(target, null, new HarmonyMethod(postfix));
-                        Logger.LogInfo("NimaChineseSearch v1.1.0 loaded! Indexed concepts: " + _termsByKey.Count);
-                        return;
-                    }
-                }
-                Logger.LogWarning("NimaChineseSearch: ConceptSearchTermsManager.IsMatch not found.");
+                _harmony = new Harmony("com.nima.chinesesearch");
+                Patch(typeof(ConceptSearchTermsManager), "IsMatch", new Type[] { typeof(string), typeof(string) }, null, "IsMatchPostfix");
+                Patch(typeof(WordBank), "ddfilter", new Type[] { typeof(int) }, "FilterPrefix", "FilterPostfix");
+                Patch(typeof(Concept), "SetText", Type.EmptyTypes, null, "ConceptTextPostfix");
+                // This runs AFTER Unity's persistent localization listeners, including asynchronous updates.
+                Patch(typeof(LocalizeStringEvent), "UpdateString", new Type[] { typeof(string) }, null, "LocalizedTextPostfix");
+                Patch(typeof(DiaryController), "OnEnable", Type.EmptyTypes, null, "DiaryPostfix");
+                Logger.LogInfo("NimaChineseSearch v2.0.0 loaded. Search keys: " + _termsByKey.Count + "; Chinese labels: " + _displayZhByKey.Count + ". F8: bilingual cards / original diary.");
             }
             catch (Exception ex)
             {
                 Logger.LogError("NimaChineseSearch patch failed: " + ex);
             }
+        }
+
+        private void Patch(Type type, string name, Type[] arguments, string prefix, string postfix)
+        {
+            MethodInfo target = AccessTools.Method(type, name, arguments);
+            if (target == null)
+            {
+                Logger.LogWarning("NimaChineseSearch: " + type.Name + "." + name + " not found.");
+                return;
+            }
+            _harmony.Patch(target,
+                prefix == null ? null : new HarmonyMethod(typeof(NimaChineseSearchPlugin), prefix),
+                postfix == null ? null : new HarmonyMethod(typeof(NimaChineseSearchPlugin), postfix));
+        }
+
+        private void Update()
+        {
+            if (!Input.GetKeyDown(KeyCode.F8)) return;
+            _bilingualMode = !_bilingualMode;
+            foreach (Concept concept in UnityEngine.Object.FindObjectsOfType<Concept>())
+                RefreshConcept(concept);
+            if (DiaryController.inst != null && DiaryController.inst.isActiveAndEnabled)
+                RefreshDiary(DiaryController.inst);
+            Logger.LogInfo(_bilingualMode ? "F8: bilingual cards, original diary." : "F8: Chinese cards and diary.");
+        }
+
+        private static void FilterPrefix(WordBank __instance, int i, out string __state)
+        {
+            __state = null;
+            if (i <= 0 || i >= __instance.filterDropdown.options.Count) return;
+            string original = __instance.filterDropdown.options[i].text;
+            string category;
+            if (_categoryByZh.TryGetValue(original.Trim().TrimStart(new char[] { '\u180e' }).Trim(), out category))
+            {
+                __state = original;
+                __instance.filterDropdown.options[i].text = category;
+            }
+        }
+
+        private static void FilterPostfix(WordBank __instance, int i, string __state)
+        {
+            if (__state != null) __instance.filterDropdown.options[i].text = __state;
+        }
+
+        private static void ConceptTextPostfix(Concept __instance)
+        {
+            RefreshConcept(__instance);
+        }
+
+        private static void LocalizedTextPostfix(LocalizeStringEvent __instance)
+        {
+            Concept concept = __instance.GetComponent<Concept>();
+            if (concept != null) RefreshConcept(concept);
+        }
+
+        private static void RefreshConcept(Concept concept)
+        {
+            if (string.IsNullOrEmpty(concept.conceptText)) return;
+            string zh;
+            if (!_displayZhByKey.TryGetValue(concept.conceptText.Trim(), out zh)) return;
+            TextMeshProUGUI label = concept.GetComponentInChildren<TextMeshProUGUI>(true);
+            if (label == null) return;
+            string text = "\u180e" + zh;
+            if (_bilingualMode && !string.Equals(zh, concept.conceptText, StringComparison.Ordinal))
+                text += "\n<size=65%>" + concept.conceptText + "</size>";
+            if (label.text != text) label.text = text;
+        }
+
+        private static void DiaryPostfix(DiaryController __instance)
+        {
+            RefreshDiary(__instance);
+        }
+
+        private static void RefreshDiary(DiaryController controller)
+        {
+            SpriteRenderer renderer = controller.diary;
+            if (renderer == null || renderer.sprite == null) return;
+            Sprite original;
+            if (!_diaryOriginalByZh.TryGetValue(renderer.sprite, out original)) original = renderer.sprite;
+            if (_bilingualMode)
+            {
+                renderer.sprite = original;
+                return;
+            }
+            if (!_diaryLoadAttempted)
+            {
+                _diaryLoadAttempted = true;
+                string path = Path.Combine(Paths.BepInExRootPath, "Translation", "zh", "Texture", "DiaryPages.png");
+                if (!File.Exists(path))
+                {
+                    _log.LogWarning("Chinese diary texture not found: " + path);
+                    return;
+                }
+                try
+                {
+                    byte[] png = File.ReadAllBytes(path);
+                    Texture2D texture = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+                    if (!ImageConversion.LoadImage(texture, png))
+                    {
+                        UnityEngine.Object.Destroy(texture);
+                        throw new InvalidDataException("Unable to decode diary PNG: " + path);
+                    }
+                    _diaryTexture = texture;
+                }
+                catch (Exception ex)
+                {
+                    _log.LogError("Chinese diary load failed: " + ex);
+                }
+            }
+            if (_diaryTexture == null) return;
+            Sprite translated;
+            if (!_diaryZhByOriginal.TryGetValue(original, out translated))
+            {
+                Rect rect = original.rect;
+                // Preserve the original geometry. The supplied texture is the same full-size asset.
+                if (rect.width != _diaryTexture.width || rect.height != _diaryTexture.height)
+                {
+                    _log.LogError("Chinese diary dimensions do not match original sprite: " + rect.size);
+                    return;
+                }
+                Vector2 pivot = new Vector2(original.pivot.x / rect.width, original.pivot.y / rect.height);
+                translated = Sprite.Create(_diaryTexture, new Rect(0, 0, _diaryTexture.width, _diaryTexture.height), pivot, original.pixelsPerUnit);
+                translated.name = "DiaryPages_zh";
+                _diaryZhByOriginal.Add(original, translated);
+                _diaryOriginalByZh.Add(translated, original);
+            }
+            renderer.sprite = translated;
         }
 
         private static void AddTerm(string keyUpper, string term)
@@ -117,6 +261,9 @@ namespace NimaChineseSearch
                             string keyUpper = orig.ToUpperInvariant();
                             AddTerm(keyUpper, orig);
                             AddTerm(keyUpper, trans);
+                            if (string.Equals(Path.GetFileName(langDirs[d]), "zh", StringComparison.OrdinalIgnoreCase)
+                                && (Path.GetFileName(files[i]) == "01_Elements.txt" || !_displayZhByKey.ContainsKey(orig)))
+                                _displayZhByKey[orig] = trans;
                         }
                     }
                 }
