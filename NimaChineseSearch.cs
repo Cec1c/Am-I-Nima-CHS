@@ -9,13 +9,14 @@ using HarmonyLib;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Localization.Components;
+using UnityEngine.UI;
 
-[assembly: AssemblyVersion("2.0.0.0")]
-[assembly: AssemblyFileVersion("2.0.0.0")]
+[assembly: AssemblyVersion("2.1.0.0")]
+[assembly: AssemblyFileVersion("2.1.0.0")]
 
 namespace NimaChineseSearch
 {
-    [BepInPlugin("com.nima.chinesesearch", "Nima Chinese Search", "2.0.0")]
+    [BepInPlugin("com.nima.chinesesearch", "Nima Chinese Search", "2.1.0")]
     public class NimaChineseSearchPlugin : BaseUnityPlugin
     {
         private static readonly Dictionary<string, List<string>> _termsByKey = new Dictionary<string, List<string>>();
@@ -31,10 +32,16 @@ namespace NimaChineseSearch
         private static bool _bilingualMode;
         private static ManualLogSource _log;
         private Harmony _harmony;
-        private static readonly Dictionary<string, Texture2D> _diaryTextures = new Dictionary<string, Texture2D>();
+        private static readonly Dictionary<string, string> _textureFiles = new Dictionary<string, string>
+        {
+            { "DiaryPages", "DiaryPages.png" }, { "DiaryPages_Night", "DiaryPages_Night.png" },
+            { "Basement_Corkboard", "Basement_Corkboard.png" }
+        };
+        private static readonly Dictionary<string, Texture2D> _texturesByFile = new Dictionary<string, Texture2D>();
         // A controller may be recreated, or an asset may use a different pivot/PPU.
-        private static readonly Dictionary<Sprite, Sprite> _diaryZhByOriginal = new Dictionary<Sprite, Sprite>();
-        private static readonly Dictionary<Sprite, Sprite> _diaryOriginalByZh = new Dictionary<Sprite, Sprite>();
+        private static readonly Dictionary<Sprite, Sprite> _zhByOriginal = new Dictionary<Sprite, Sprite>();
+        private static readonly Dictionary<Sprite, Sprite> _originalByZh = new Dictionary<Sprite, Sprite>();
+        private static readonly List<SpriteRenderer> _trackedRenderers = new List<SpriteRenderer>();
 
         private void Awake()
         {
@@ -49,7 +56,10 @@ namespace NimaChineseSearch
                 // This runs AFTER Unity's persistent localization listeners, including asynchronous updates.
                 Patch(typeof(LocalizeStringEvent), "UpdateString", new Type[] { typeof(string) }, null, "LocalizedTextPostfix");
                 Patch(typeof(DiaryController), "OnEnable", Type.EmptyTypes, null, "DiaryPostfix");
-                Logger.LogInfo("NimaChineseSearch v2.0.0 loaded. Search keys: " + _termsByKey.Count + "; Chinese labels: " + _displayZhByKey.Count + ". F8: bilingual cards / original diary.");
+                Patch(typeof(RoomSection), "EnterRoomSection", Type.EmptyTypes, null, "RoomSectionPostfix");
+                Patch(typeof(CreditsController), "Awake", Type.EmptyTypes, null, "CreditsPostfix");
+                Patch(typeof(GameVersionText), "Awake", Type.EmptyTypes, null, "VersionPostfix");
+                Logger.LogInfo("NimaChineseSearch v2.1.0 loaded. Search keys: " + _termsByKey.Count + "; Chinese labels: " + _displayZhByKey.Count + ". F8: bilingual cards / original artwork.");
             }
             catch (Exception ex)
             {
@@ -76,9 +86,10 @@ namespace NimaChineseSearch
             _bilingualMode = !_bilingualMode;
             foreach (Concept concept in UnityEngine.Object.FindObjectsOfType<Concept>())
                 RefreshConcept(concept);
-            if (DiaryController.inst != null && DiaryController.inst.isActiveAndEnabled)
-                RefreshDiary(DiaryController.inst);
-            Logger.LogInfo(_bilingualMode ? "F8: bilingual cards, original diary." : "F8: Chinese cards and diary.");
+            _trackedRenderers.RemoveAll(renderer => renderer == null);
+            foreach (SpriteRenderer renderer in _trackedRenderers)
+                if (renderer.gameObject.activeInHierarchy) RefreshSprite(renderer);
+            Logger.LogInfo(_bilingualMode ? "F8: bilingual cards, original artwork." : "F8: Chinese cards and artwork.");
         }
 
         private static void FilterPrefix(WordBank __instance, int i, out string __state)
@@ -125,39 +136,53 @@ namespace NimaChineseSearch
 
         private static void DiaryPostfix(DiaryController __instance)
         {
-            RefreshDiary(__instance);
+            RefreshSprite(__instance.diary);
         }
 
-        private static string DiaryTextureFile(string spriteName, string textureName)
+        private static void RoomSectionPostfix(RoomSection __instance)
+        {
+            _trackedRenderers.RemoveAll(renderer => renderer == null);
+            foreach (GameObject obj in __instance.EnableObjects)
+            {
+                if (obj == null) continue;
+                foreach (SpriteRenderer renderer in obj.GetComponentsInChildren<SpriteRenderer>(true))
+                    RefreshSprite(renderer);
+            }
+        }
+
+        private static string CustomTextureFile(string spriteName, string textureName)
         {
             string name = (spriteName ?? "") + " " + (textureName ?? "");
-            if (name.IndexOf("DiaryPages", StringComparison.OrdinalIgnoreCase) < 0) return null;
-            return name.IndexOf("Night", StringComparison.OrdinalIgnoreCase) >= 0
-                ? "DiaryPages_Night.png" : "DiaryPages.png";
+            if (name.IndexOf("Basement_Corkboard", StringComparison.OrdinalIgnoreCase) >= 0)
+                return _textureFiles["Basement_Corkboard"];
+            if (name.IndexOf("DiaryPages", StringComparison.OrdinalIgnoreCase) >= 0)
+                return _textureFiles[name.IndexOf("Night", StringComparison.OrdinalIgnoreCase) >= 0 ? "DiaryPages_Night" : "DiaryPages"];
+            return null;
         }
 
-        private static void RefreshDiary(DiaryController controller)
+        private static void RefreshSprite(SpriteRenderer renderer)
         {
-            SpriteRenderer renderer = controller.diary;
             if (renderer == null || renderer.sprite == null) return;
             Sprite original;
-            if (!_diaryOriginalByZh.TryGetValue(renderer.sprite, out original)) original = renderer.sprite;
-            string textureFile = DiaryTextureFile(original.name, original.texture == null ? null : original.texture.name);
+            if (!_originalByZh.TryGetValue(renderer.sprite, out original)) original = renderer.sprite;
+            string textureFile = CustomTextureFile(original.name, original.texture == null ? null : original.texture.name);
             if (textureFile == null) return;
+            // Track even when first encountered in original mode so F8 can restore Chinese later.
+            if (!_trackedRenderers.Contains(renderer)) _trackedRenderers.Add(renderer);
             if (_bilingualMode)
             {
                 renderer.sprite = original;
                 return;
             }
             Texture2D texture;
-            if (!_diaryTextures.TryGetValue(textureFile, out texture))
+            if (!_texturesByFile.TryGetValue(textureFile, out texture))
             {
                 // Cache a failed attempt as null so a missing variant logs once, independently of the other.
-                _diaryTextures.Add(textureFile, null);
+                _texturesByFile.Add(textureFile, null);
                 string path = Path.Combine(Paths.BepInExRootPath, "Translation", "zh", "Texture", textureFile);
                 if (!File.Exists(path))
                 {
-                    _log.LogWarning("Chinese diary texture not found: " + path);
+                    _log.LogWarning("Chinese texture not found: " + path);
                     return;
                 }
                 try
@@ -167,34 +192,86 @@ namespace NimaChineseSearch
                     if (!ImageConversion.LoadImage(loaded, png))
                     {
                         UnityEngine.Object.Destroy(loaded);
-                        throw new InvalidDataException("Unable to decode diary PNG: " + path);
+                        throw new InvalidDataException("Unable to decode custom PNG: " + path);
                     }
                     texture = loaded;
-                    _diaryTextures[textureFile] = texture;
+                    _texturesByFile[textureFile] = texture;
                 }
                 catch (Exception ex)
                 {
-                    _log.LogError("Chinese diary load failed: " + ex);
+                    _log.LogError("Chinese texture load failed: " + ex);
                 }
             }
             if (texture == null) return;
             Sprite translated;
-            if (!_diaryZhByOriginal.TryGetValue(original, out translated))
+            if (!_zhByOriginal.TryGetValue(original, out translated))
             {
                 Rect rect = original.rect;
                 // Preserve the original geometry. The supplied texture is the same full-size asset.
                 if (rect.width != texture.width || rect.height != texture.height)
                 {
-                    _log.LogError("Chinese diary dimensions do not match original sprite: " + rect.size);
+                    _log.LogError("Chinese texture dimensions do not match " + original.name + ": " + rect.size);
                     return;
                 }
                 Vector2 pivot = new Vector2(original.pivot.x / rect.width, original.pivot.y / rect.height);
                 translated = Sprite.Create(texture, new Rect(0, 0, texture.width, texture.height), pivot, original.pixelsPerUnit);
                 translated.name = Path.GetFileNameWithoutExtension(textureFile) + "_zh";
-                _diaryZhByOriginal.Add(original, translated);
-                _diaryOriginalByZh.Add(translated, original);
+                _zhByOriginal.Add(original, translated);
+                _originalByZh.Add(translated, original);
             }
             renderer.sprite = translated;
+        }
+
+        private static void CreditsPostfix(CreditsController __instance)
+        {
+            Transform container = null;
+            foreach (Transform child in __instance.GetComponentsInChildren<Transform>(true))
+                if (child.name == "Credit Container Layout Group") { container = child; break; }
+            if (container == null)
+            {
+                _log.LogWarning("Credits layout container not found.");
+                return;
+            }
+            if (container.Find("CHS_Credits_Header") != null) return;
+            Transform[] templates = new Transform[]
+            {
+                container.Find("Spacer Medium (9)"), container.Find("Text Section Header (4)"),
+                container.Find("Spacer Smaller (6)"), container.Find("Credit Section Role & Name (8)")
+            };
+            Transform anchor = container.Find("Spacer Large (2)");
+            if (anchor == null) anchor = container.Find("Text Thanks For Playing");
+            if (anchor == null || Array.Exists(templates, template => template == null))
+            {
+                _log.LogWarning("Credits section templates or insertion anchor not found.");
+                return;
+            }
+            string[] names = { "CHS_Credits_SpacerTop", "CHS_Credits_Header", "CHS_Credits_SpacerInner", "CHS_Credits_Names" };
+            int index = anchor.GetSiblingIndex();
+            for (int i = 0; i < templates.Length; i++)
+            {
+                Transform clone = UnityEngine.Object.Instantiate(templates[i], container, false);
+                clone.name = names[i];
+                clone.SetSiblingIndex(index + i);
+                foreach (LocalizeStringEvent localizer in clone.GetComponentsInChildren<LocalizeStringEvent>(true))
+                    localizer.enabled = false;
+                if (i == 1 || i == 3)
+                {
+                    Transform textNames = clone.Find("Text Names");
+                    TMP_Text label = (textNames != null ? textNames : clone).GetComponentInChildren<TMP_Text>(true);
+                    label.text = i == 1 ? "\u180e简体中文汉化补丁"
+                        : "\u180e原版汉化 / 统筹：Azure (Boolean137)\n汉化补充 / 完善：Cec1c";
+                }
+            }
+            LayoutRebuilder.ForceRebuildLayoutImmediate(container as RectTransform);
+        }
+
+        private static void VersionPostfix(GameVersionText __instance)
+        {
+            TMP_Text label = __instance.GetComponent<TMP_Text>();
+            if (label.text.Contains("Cec1c")) return;
+            label.text = "\u180e" + label.text + "  <size=78%>| 简中补丁 Boolean137 / Cec1c</size>";
+            label.enableWordWrapping = false;
+            label.overflowMode = TextOverflowModes.Overflow;
         }
 
         private static void AddTerm(string keyUpper, string term)

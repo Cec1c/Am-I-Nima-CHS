@@ -7,13 +7,14 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
-foreach ($name in @('UnityEngine.CoreModule.dll', 'UnityEngine.dll', 'UnityEngine.UI.dll', 'Unity.TextMeshPro.dll', 'Unity.Localization.dll', 'Assembly-CSharp.dll')) {
+foreach ($name in @('UnityEngine.CoreModule.dll', 'UnityEngine.dll', 'UnityEngine.UIModule.dll', 'UnityEngine.UI.dll', 'Unity.TextMeshPro.dll', 'Unity.Localization.dll', 'Assembly-CSharp.dll')) {
     [Reflection.Assembly]::LoadFrom((Join-Path $ManagedDir $name)) | Out-Null
 }
 foreach ($name in @('0Harmony.dll', 'BepInEx.dll')) {
     [Reflection.Assembly]::LoadFrom((Join-Path $InstalledDir "BepInEx\core\$name")) | Out-Null
 }
 $assembly = [Reflection.Assembly]::LoadFrom((Join-Path $InstalledDir 'BepInEx\plugins\NimaChineseSearch.dll'))
+if ($assembly.GetName().Version -ne [version]'2.1.0.0') { throw 'Expected plugin assembly version 2.1.0.0.' }
 $plugin = $assembly.GetType('NimaChineseSearch.NimaChineseSearchPlugin', $true)
 $static = [Reflection.BindingFlags]'Static,NonPublic'
 $instance = [Reflection.BindingFlags]'Instance,NonPublic'
@@ -82,7 +83,10 @@ $targets = @(
     @([WordBank], 'ddfilter', [type[]]@([int])),
     @([Concept], 'SetText', [type[]]@()),
     @([UnityEngine.Localization.Components.LocalizeStringEvent], 'UpdateString', [type[]]@([string])),
-    @([DiaryController], 'OnEnable', [type[]]@())
+    @([DiaryController], 'OnEnable', [type[]]@()),
+    @([CreditsController], 'Awake', [type[]]@()),
+    @([GameVersionText], 'Awake', [type[]]@()),
+    @([RoomSection], 'EnterRoomSection', [type[]]@())
 )
 foreach ($target in $targets) {
     $method = $target[0].GetMethod($target[1], [Reflection.BindingFlags]'Public,NonPublic,Static,Instance', $null, $target[2], $null)
@@ -90,8 +94,8 @@ foreach ($target in $targets) {
         throw "Harmony target missing: $($target[0].Name).$($target[1])"
     }
 }
-$diaryFile = $plugin.GetMethod('DiaryTextureFile', $static)
-$diaryCases = @(
+$textureFile = $plugin.GetMethod('CustomTextureFile', $static)
+$textureCases = @(
     @('DiaryPages', 'Atlas', 'DiaryPages.png'),
     @('DiaryPages_Night', 'Atlas', 'DiaryPages_Night.png'),
     @('diarypages_nIgHt (Clone)', 'Atlas', 'DiaryPages_Night.png'),
@@ -103,10 +107,17 @@ $diaryCases = @(
     @($null, 'DiaryPages_Night', 'DiaryPages_Night.png'),
     @('UnrelatedNightSprite', 'Atlas', $null),
     @('Diary', 'Night', $null),
-    @($null, $null, $null)
+    @($null, $null, $null),
+    @('Basement_Corkboard', 'Atlas', 'Basement_Corkboard.png'),
+    @('basement_corkboard (Clone)', $null, 'Basement_Corkboard.png'),
+    @('Sprite', 'BASEMENT_CORKBOARD', 'Basement_Corkboard.png'),
+    @($null, 'Basement_Corkboard', 'Basement_Corkboard.png'),
+    @('Basement_Corkboard', 'Night', 'Basement_Corkboard.png'),
+    @('Basement', 'Corkboard', $null),
+    @('Unrelated Corkboard', 'OtherTexture', $null)
 )
-foreach ($case in $diaryCases) {
-    $result = $diaryFile.Invoke($null, [object[]]@($case[0], $case[1]))
-    if ($result -cne $case[2]) { throw "Diary texture selection: $($case[0]) / $($case[1])" }
+foreach ($case in $textureCases) {
+    $result = $textureFile.Invoke($null, [object[]]@($case[0], $case[1]))
+    if ($result -cne $case[2]) { throw "Custom texture selection: $($case[0]) / $($case[1])" }
 }
-Write-Host 'PASS: 12 search cases; 23 category cases; 12 diary-name cases; 5 real target signatures (reflection).'
+Write-Host 'PASS: plugin 2.1.0.0; 12 search cases; 23 category cases; 19 texture-name cases; 8 real target signatures (reflection).'

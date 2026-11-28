@@ -1,6 +1,9 @@
-《Am I Nima》简体中文汉化补丁 v2.0
+《Am I Nima》简体中文汉化补丁 v2.1
 ==================================================
-制作 / 统筹 / 校对：Azure
+【制作与致谢】
+原版汉化 / 统筹 / 校对：Azure (Boolean137)
+原仓库：https://github.com/Boolean137/Am-I-Nima-CHS
+汉化补充 / v2.0+ 完善与贴图重绘：Cec1c
 技术顾问与流程指导：Google Gemini
 原版文本本地化辅助：Gemini 4 Carbon
 
@@ -9,7 +12,9 @@
 2. 补齐 166 条非人名 UI 清单条目，包括暂停、设置、教程、存档、历史、排序、梦境与结局提示；真实制作人员姓名保持原文。
 3. 新增日间荧光黄绿、夜间冷青双版本中文重绘日记，包含正文、注释及手绘涂鸦。
 4. MaxCharactersPerTranslation 从 200 提高至 2500，修复长台词被跳过；修复中文分类名与英文内部类别不一致的问题。
-5. NimaChineseSearch 2.0.0 保留中文精确、部分字、多词、跳字和英文搜索，增加 F8 双语对照。
+5. NimaChineseSearch 2.1.0 保留中文精确、部分字、多词、跳字和英文搜索，支持 F8 双语对照。
+6. v2.1 新增开局地下室软木板中文重绘，保留视力表原样，F8 可对照英文原图。
+7. 主菜单「制作人员」及结局致谢新增汉化小节，署名 Azure (Boolean137) 与汉化补充作者 Cec1c；标题角落也显示补丁作者标识。
 
 【安装】
 关闭游戏。需要 Windows、已安装的游戏、.NET SDK，以及 Am_I_Nima_CHS_Patch_v1.0.zip 基础包。
@@ -18,16 +23,16 @@
 .\tools\build_and_install.ps1 -GameDir 'D:\SteamLibrary\steamapps\common\Am I Nima' -BaseZip 'C:\Downloads\Am_I_Nima_CHS_Patch_v1.0.zip'
 
 已有完整 BepInEx / XUnity / 字体运行时时，可省略 -BaseZip。
-脚本自动寻找 Roslyn 编译器，编译单文件插件，再同步词库、全部 PNG 贴图和配置；日/夜两张日记图均须存在并通过 SHA256 回读，成功会显示 Compile PASS / Install PASS。
-仅当目标目录已有 2.0.0.0 插件时，才可加 -SkipCompile 只同步数据。
+脚本自动寻找 Roslyn 编译器，编译单文件插件，再同步词库、全部 PNG 贴图和配置；日间日记、夜间日记及软木板三图均须存在并通过 SHA256 回读，成功会显示 Compile PASS / Install PASS。
+仅当目标目录已有 2.1.0.0 插件时，才可加 -SkipCompile 只同步数据；从 v2.0 升级需重新编译。
 只解压 v1.0 基础包得到的仍是旧补丁；源码包本身不含运行时、字体和 DLL。
 游戏更新后请重新编译并检查效果。
 
 【操作】
 游戏语言设为 English，正常启动游戏。
-- 默认：纯中文词卡、中文日记。
-- F8：词卡显示“中文 + 英文原词”，日记显示对应日/夜英文原图；再次按下恢复对应中文重绘图。每次启动默认中文。
-- Alt+T：切换 XUnity 管理的剧情、系统 UI 原文与译文；词卡和日记使用 F8。
+- 默认：纯中文词卡、中文日记和软木板。
+- F8：词卡显示“中文 + 英文原词”，日记和软木板显示对应英文原图；再次按下恢复对应中文重绘图。日记自动匹配日/夜版本，每次启动默认中文。
+- Alt+T：切换 XUnity 管理的剧情、系统 UI 原文与译文；词卡、日记和软木板使用 F8。汉化作者署名保持显示。
 - 搜索例子：“妈”匹配“妈妈”，“番茄 男”匹配“番茄男孩”，“海学家”匹配“海洋生物学家”。英文及原版同义词仍可用。
 探索中的英文双关线索与冷笑话原梗已保留，可按需要自行推理。
 
@@ -41,15 +46,15 @@ $trial = Join-Path $env:TEMP 'nima-chs-v2-trial'
 
 【单独使用搜索增强】
 插件索引 BepInEx\Translation\<语言>\Text\*.txt；zh 目录还提供 v2 中文词卡显示。
-只想用中文搜索、保留英文画面：把 01_Elements.txt 放到 Translation\search\Text\，移除本补丁的 Translation\zh 和 XUnity 翻译插件，保留 BepInEx 与 NimaChineseSearch.dll。
-此模式不替换词卡及日记，输入框汉字仍需要字体支持。
+只想用中文搜索、保留原版词卡/剧情/场景图：把 01_Elements.txt 放到 Translation\search\Text\，移除本补丁的 Translation\zh 和 XUnity 翻译插件，保留 BepInEx 与 NimaChineseSearch.dll。
+此模式不替换词卡及场景图，游戏内作者署名仍会显示；输入框及署名汉字仍需要字体支持。
 
 【配置与问题排查】
 - 保持 MaxCharactersPerTranslation=2500。
-- 保持 EnableTextureTranslation=False 和 EnableTextureScanOnSceneLoad=False，日记无需全局贴图扫描。
+- 保持 EnableTextureTranslation=False 和 EnableTextureScanOnSceneLoad=False，日记与软木板无需全局贴图扫描。
 - 中文字体回退由基础包 arialuni_sdf_u2022 提供。
-- 日记文件：BepInEx\Translation\zh\Texture\DiaryPages.png（日间）、DiaryPages_Night.png（夜间）。插件只替换名称含 DiaryPages 的素材，按 Night 标记选择夜间图。
-- 日志：BepInEx\LogOutput.log，可查 NimaChineseSearch v2.0.0 loaded、F8 状态及加载错误。
+- 贴图目录：BepInEx\Translation\zh\Texture\，包含 DiaryPages.png（日间）、DiaryPages_Night.png（夜间）、Basement_Corkboard.png（地下室软木板）。
+- 日志：BepInEx\LogOutput.log，可查 NimaChineseSearch v2.1.0 loaded、F8 状态及加载错误。
 - 完整的校验命令、词库目录和日记重建方法见 README.md。
 
 【日记图重建】

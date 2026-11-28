@@ -20,16 +20,16 @@ $bepRoot = Join-Path $GameDir 'BepInEx'
 $coreDll = Join-Path $bepRoot 'core\BepInEx.dll'
 $pluginDll = Join-Path $bepRoot 'plugins\NimaChineseSearch.dll'
 $textureSource = Join-Path $repoRoot 'zh\Texture'
-foreach ($name in @('DiaryPages.png', 'DiaryPages_Night.png')) {
-    if (!(Test-Path -LiteralPath (Join-Path $textureSource $name))) { throw "Chinese diary texture not found: $name" }
+foreach ($name in @('DiaryPages.png', 'DiaryPages_Night.png', 'Basement_Corkboard.png')) {
+    if (!(Test-Path -LiteralPath (Join-Path $textureSource $name))) { throw "Chinese texture not found: $name" }
 }
 $sourceTextureFiles = @(Get-ChildItem -LiteralPath $textureSource -Filter '*.png' -File | Sort-Object Name)
 
-# SkipCompile is for an already-built v2 plugin, never the v1 DLL in BaseZip.
+# SkipCompile is for an already-built v2.1 plugin, never an older DLL.
 if ($SkipCompile) {
-    if (!(Test-Path -LiteralPath $pluginDll)) { throw 'SkipCompile requires an installed v2 NimaChineseSearch.dll.' }
-    if ([Reflection.AssemblyName]::GetAssemblyName($pluginDll).Version -ne [version]'2.0.0.0') {
-        throw 'SkipCompile requires NimaChineseSearch assembly version 2.0.0.0.'
+    if (!(Test-Path -LiteralPath $pluginDll)) { throw 'SkipCompile requires an installed v2.1 NimaChineseSearch.dll.' }
+    if ([Reflection.AssemblyName]::GetAssemblyName($pluginDll).Version -ne [version]'2.1.0.0') {
+        throw 'SkipCompile requires NimaChineseSearch assembly version 2.1.0.0.'
     }
 }
 
@@ -91,7 +91,7 @@ if (!$SkipCompile) {
         'mscorlib.dll', 'netstandard.dll', 'System.dll', 'System.Core.dll',
         'Assembly-CSharp.dll', 'UnityEngine.dll', 'UnityEngine.CoreModule.dll',
         'UnityEngine.InputLegacyModule.dll', 'UnityEngine.ImageConversionModule.dll',
-        'UnityEngine.UI.dll', 'Unity.TextMeshPro.dll', 'Unity.Localization.dll'
+        'UnityEngine.UIModule.dll', 'UnityEngine.UI.dll', 'Unity.TextMeshPro.dll', 'Unity.Localization.dll'
     )
     $references = @($coreDll, (Join-Path $bepRoot 'core\0Harmony.dll'))
     foreach ($name in $referenceNames) {
@@ -138,7 +138,7 @@ $installedConfig = Get-Content -LiteralPath (Join-Path $configTarget 'AutoTransl
 foreach ($setting in @('MaxCharactersPerTranslation=2500', 'EnableTextureTranslation=False', 'EnableTextureScanOnSceneLoad=False', 'IgnoreTextStartingWith=\u180e;', 'FallbackFontTextMeshPro=arialuni_sdf_u2022')) {
     if (!$installedConfig.Contains($setting)) { throw "Installed config missing: $setting" }
 }
-if ([Reflection.AssemblyName]::GetAssemblyName($pluginDll).Version -ne [version]'2.0.0.0') { throw 'Installed plugin version mismatch.' }
+if ([Reflection.AssemblyName]::GetAssemblyName($pluginDll).Version -ne [version]'2.1.0.0') { throw 'Installed plugin version mismatch.' }
 Write-Host "Install PASS: $GameDir"
-Write-Host "Plugin: 2.0.0.0; dictionaries: $($sourceTextFiles.Count); diary textures: $($sourceTextureFiles.Count) (day/night); SHA256 readback: PASS."
-Write-Host 'Start the game in English. F8 switches bilingual cards / original diary; Alt+T toggles XUnity text.'
+Write-Host "Plugin: 2.1.0.0; dictionaries: $($sourceTextFiles.Count); custom textures: $($sourceTextureFiles.Count) (day/night diary + corkboard); SHA256 readback: PASS."
+Write-Host 'Start the game in English. F8 switches bilingual cards / original artwork; Alt+T toggles XUnity text.'
