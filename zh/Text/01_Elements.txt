@@ -468,3 +468,6 @@ Anti Depressants=抗抑郁药
 Self Loathe=自我厌恶
 Self Destruction=自我毁灭
 Marine Biology=海洋生物学
+Cage Boy=牢笼男孩
+Human Boy=人类男孩
+Veggie Medley=杂蔬串烧

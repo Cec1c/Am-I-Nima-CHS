@@ -14,13 +14,21 @@ foreach ($name in @('0Harmony.dll', 'BepInEx.dll')) {
     [Reflection.Assembly]::LoadFrom((Join-Path $InstalledDir "BepInEx\core\$name")) | Out-Null
 }
 $assembly = [Reflection.Assembly]::LoadFrom((Join-Path $InstalledDir 'BepInEx\plugins\NimaChineseSearch.dll'))
-if ($assembly.GetName().Version -ne [version]'2.1.0.0') { throw 'Expected plugin assembly version 2.1.0.0.' }
+if ($assembly.GetName().Version -ne [version]'2.2.0.0') { throw 'Expected plugin assembly version 2.2.0.0.' }
 $plugin = $assembly.GetType('NimaChineseSearch.NimaChineseSearchPlugin', $true)
 $static = [Reflection.BindingFlags]'Static,NonPublic'
 $instance = [Reflection.BindingFlags]'Instance,NonPublic'
 $add = $plugin.GetMethod('AddTerm', $static)
 foreach ($term in @(@('MARINE BIOLOGIST', '海洋生物学家'), @('TOMATO BOY', '番茄男孩'), @('SELF-LOATHE', '自我厌恶'))) {
     $add.Invoke($null, $term) | Out-Null
+}
+# Read the V1.0.8 translations from the installed dictionary used by players.
+$elementsPath = Join-Path $InstalledDir 'BepInEx\Translation\zh\Text\01_Elements.txt'
+foreach ($line in [IO.File]::ReadAllLines($elementsPath)) {
+    $entry = $line -split '=', 2
+    if ($entry[0] -in @('Cage Boy', 'Human Boy', 'Veggie Medley')) {
+        $add.Invoke($null, [object[]]@($entry[0].ToUpperInvariant(), $entry[1])) | Out-Null
+    }
 }
 $match = $plugin.GetMethod('IsMatchPostfix', $static)
 $cases = @(
@@ -35,6 +43,15 @@ $cases = @(
     @('Marine Biologist', '家学海', $false, $false),
     @('Marine Biologist', '', $false, $false),
     @('Unknown', '不存在', $false, $false),
+    @('Cage Boy', '牢笼男孩', $false, $true),
+    @('Cage Boy', '牢笼', $false, $true),
+    @('Cage Boy', 'CAGE', $false, $true),
+    @('Human Boy', '人类男孩', $false, $true),
+    @('Human Boy', '人类', $false, $true),
+    @('Human Boy', 'HUMAN', $false, $true),
+    @('Veggie Medley', '杂蔬串烧', $false, $true),
+    @('Veggie Medley', '杂蔬', $false, $true),
+    @('Veggie Medley', 'VEGGIE', $false, $true),
     @('Original game synonym', '原版已命中', $true, $true)
 )
 foreach ($case in $cases) {
@@ -125,4 +142,4 @@ foreach ($case in $textureCases) {
     $result = $textureFile.Invoke($null, [object[]]@($case[0], $case[1]))
     if ($result -cne $case[2]) { throw "Custom texture selection: $($case[0]) / $($case[1])" }
 }
-Write-Host 'PASS: plugin 2.1.0.0; 12 search cases; 43 category cases (plain / U+180E / U+200B / mixed); 19 texture-name cases; 8 real target signatures (reflection).'
+Write-Host 'PASS: plugin 2.2.0.0; 21 search cases; 43 category cases (plain / U+180E / U+200B / mixed); 19 texture-name cases; 8 real target signatures (reflection).'

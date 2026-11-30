@@ -41,6 +41,7 @@ def unbalanced(text):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--manifest", required=True, type=Path)
+    parser.add_argument("--delta", type=Path, default=None)
     args = parser.parse_args()
     source = args.manifest.read_text(encoding="utf-8")
     manifest = json.loads(source)
@@ -93,6 +94,15 @@ def main():
                     open_rows.append(f"{where} <- {exceptions[en]}: {en!r}")
             elif unbalanced(zh):
                 errors.append(f"Unbalanced translation: {where}")
+    if args.delta is not None:
+        delta = json.loads(args.delta.read_text(encoding="utf-8"))
+        for category, count in {"elements_added": 3, "ink_updated": 32}.items():
+            wanted = [item["en"] for item in delta[category]]
+            if len(wanted) != count:
+                errors.append(f"Unexpected delta count: {category}")
+            missing = [en for en in wanted if not entries.get(en, "").strip()]
+            print(f"{category}: {len(wanted) - len(missing)}/{len(wanted)}")
+            errors.extend(f"Missing or empty {category}: {en!r}" for en in missing)
     for category in expected:
         wanted = []
         excluded = []

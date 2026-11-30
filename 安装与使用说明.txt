@@ -1,9 +1,9 @@
-《Am I Nima》简体中文汉化补丁 v2.1
+《Am I Nima》简体中文汉化补丁 v2.2
 ==================================================
 
 【一键安装（Release 发行包，推荐）】
 适用于 Windows / Steam 版游戏，无需安装开发工具。
-1. 从 https://github.com/Cec1c/Am-I-Nima-CHS/releases/latest 的 Assets 下载 Am_I_Nima_CHS_Patch_v2.1.zip，不要下载 Source code (zip)。
+1. 从 https://github.com/Cec1c/Am-I-Nima-CHS/releases/latest 的 Assets 下载 Am_I_Nima_CHS_Patch_v2.2.zip，不要下载 Source code (zip)。
 2. 关闭游戏。在 Steam 中右键游戏，选择「管理 → 浏览本地文件」，将压缩包内全部文件解压覆盖至 Am I Nima.exe 所在游戏根目录，不要再套一层补丁文件夹。
 3. 确认游戏语言为 English，正常启动游戏即可。
 
@@ -23,8 +23,9 @@
 4. 日记包含日间荧光黄绿、夜间冷青双版本简体正文与手绘涂鸦；地下室软木板中文重绘保留视力表原样。三张图定点替换，支持 F8 原图对照。
 5. MaxCharactersPerTranslation 从 200 提高至 2500，修复长台词跳过；修复中文分类筛选失效。
 6. 用 TMP 原生零宽字符 U+200B 替换 U+180E 文本前缀，消除词卡、致谢和标题署名前的缺字方框，并保留旧前缀筛选兼容。
-7. NimaChineseSearch 2.1.0 提供中文精确、部分字、多词、跳字和英文搜索，以及 F8 无缝双语/原图切换。
+7. NimaChineseSearch 2.2.0 提供中文精确、部分字、多词、跳字和英文搜索，以及 F8 无缝双语/原图切换。
 8. 主菜单「制作人员」与结局致谢沿用原生样式新增汉化小节，署名 Azure (Boolean137) 与汉化补充作者 Cec1c；标题版本号旁追加单行作者标识。
+9. 适配游戏官方 V1.0.8：新增 3 个番茄男孩词卡，补齐 32 条官方纠错与修订剧情键位，同时向下兼容旧版游戏，并基于新版游戏重新编译验证。
 
 【单独使用搜索增强】
 插件索引 BepInEx\Translation\<语言>\Text\*.txt；zh 目录还用于中文词卡显示。
@@ -36,7 +37,7 @@
 
 【从源码自行构建】
 以下步骤面向维护者，在源码仓库目录执行；普通玩家使用一键发行包即可。
-需要 Windows、已安装的游戏、包含 Roslyn 的 .NET SDK，以及完整 BepInEx / XUnity / 中文字体运行时。可先安装 v2.1 发行包获得运行时；也可通过 -BaseZip 提供 Am_I_Nima_CHS_Patch_v1.0.zip 基础包。
+需要 Windows、已安装的游戏、包含 Roslyn 的 .NET SDK，以及完整 BepInEx / XUnity / 中文字体运行时。可先安装 v2.2 发行包获得运行时；也可通过 -BaseZip 提供 Am_I_Nima_CHS_Patch_v1.0.zip 基础包。
 源码仓库：https://github.com/Cec1c/Am-I-Nima-CHS
 关闭游戏，在源码目录打开 PowerShell，替换实际路径后执行：
 
@@ -44,7 +45,7 @@
 
 游戏目录已有完整运行时时可省略 -BaseZip。脚本自动选择稳定版 .NET SDK 的 Roslyn 编译器，引用游戏当前 Managed DLL 编译单文件插件，无需 NuGet，再同步词库、全部 PNG 和配置。
 日间日记、夜间日记与软木板三图必须齐全，并通过 SHA256 回读；成功时显示 Compile PASS / Install PASS。再次运行会覆盖本补丁的同名文件及翻译配置。
-只有目标目录已有与当前源码一致的 2.1.0.0 插件时，才使用 -SkipCompile 仅同步数据；从 v2.0 升级或插件源码变化时应重新编译。游戏更新后也应重新编译并检查效果。
+只有目标目录已有与当前源码一致的 2.2.0.0 插件时，才使用 -SkipCompile 仅同步数据；从 v2.1 或更早版本升级或插件源码变化时应重新编译。游戏更新后也应重新编译并检查效果。
 只解压 v1.0 基础包得到的仍是旧补丁；源码包本身不含运行时、字体与 DLL。
 
 【临时目录演练】
@@ -55,7 +56,7 @@ $trial = Join-Path $env:TEMP 'nima-chs-v2-trial'
 
 临时目录不含游戏本体，实际启动效果需在游戏中检查。完整词库规则与校验命令见源码 README.md；下方审计清单路径需替换为本地实际路径，$trial 对应刚完成的临时安装：
 
-python .\tools\validate_translations.py --manifest 'C:\audit\missing_texts_manifest.json'
+python .\tools\validate_translations.py --manifest 'C:\audit\missing_texts_manifest.json' --delta 'C:\audit\v108_delta_manifest.json'
 .\tools\test_plugin.ps1 -InstalledDir $trial -ManagedDir 'D:\SteamLibrary\steamapps\common\Am I Nima\Am I Nima_Data\Managed'
 
 【配置与问题排查】
@@ -66,7 +67,7 @@ python .\tools\validate_translations.py --manifest 'C:\audit\missing_texts_manif
 - 保持 EnableTextureTranslation=False 和 EnableTextureScanOnSceneLoad=False，日记与软木板由插件定点替换，无需全局贴图扫描。
 - 中文字体回退：FallbackFontTextMeshPro=arialuni_sdf_u2022，字体文件由发行包/基础包提供，位于游戏根目录。
 - 贴图目录：BepInEx\Translation\zh\Texture\，包含 DiaryPages.png（日间）、DiaryPages_Night.png（夜间）、Basement_Corkboard.png（地下室软木板）。
-- 日志：BepInEx\LogOutput.log，可查 NimaChineseSearch v2.1.0 loaded、F8 状态及加载错误。
+- 日志：BepInEx\LogOutput.log，可查 NimaChineseSearch v2.2.0 loaded、F8 状态及加载错误。
 - 若旧版 v2.1 仍显示署名前的缺字方框，请同时更新发行包中的 DLL 与翻译配置；仅核对版本号不足以区分前缀修复。
 
 【日记图重建】
