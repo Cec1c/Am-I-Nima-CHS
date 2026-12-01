@@ -42,6 +42,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--manifest", required=True, type=Path)
     parser.add_argument("--delta", type=Path, default=None)
+    parser.add_argument("--richtext", type=Path, default=None)
     args = parser.parse_args()
     source = args.manifest.read_text(encoding="utf-8")
     manifest = json.loads(source)
@@ -62,6 +63,19 @@ def main():
             exceptions[en] = origin
             if en.startswith("<br><br>"):
                 exceptions[en[8:]] = origin + " / leading <br><br> removed"
+    richtext, richtext_open = [], 0
+    if args.richtext is not None:
+        richtext_source = args.richtext.read_text(encoding="utf-8")
+        richtext = json.loads(richtext_source)["richtext_dialogue"]
+        if len(richtext) != 383:
+            errors.append("Unexpected richtext count: richtext_dialogue")
+        for index, item in enumerate(richtext):
+            en = item["en"]
+            if unbalanced(en):
+                encoded = json.dumps(en, ensure_ascii=False)
+                source_line = next(n for n, line in enumerate(richtext_source.splitlines(), 1) if encoded in line)
+                exceptions[en] = f"{args.richtext.name}:{source_line} (richtext_dialogue[{index}])"
+                richtext_open += 1
     entries, locations, open_rows = {}, {}, []
     total = 0
     for path in sorted((ROOT / "zh/Text").glob("*.txt")):
@@ -72,6 +86,8 @@ def main():
             if not line.strip() or line.startswith(("#", ";")):
                 continue
             where = f"{path.name}:{number}"
+            if "//" in line:
+                errors.append(f"Unescaped inline comment '//': {where}")
             if line.count("=") != 1:
                 errors.append(f"Unescaped internal '=' or missing delimiter: {where}")
                 continue
@@ -85,15 +101,25 @@ def main():
             if en.startswith(('r:"', 'sr:"')):
                 re.compile(en.split('"', 1)[1][:-1])
                 continue
-            if TAGS.findall(en) != TAGS.findall(zh):
+            same_tags = TAGS.findall(en) == TAGS.findall(zh)
+            if not same_tags:
                 errors.append(f"Source/translation tag sequence differs: {where}")
             if unbalanced(en):
+                # Without the external manifest, trust only matching source tags in the dedicated file.
+                if args.richtext is None and path.name == "06_RichText_Dialogue.txt" and same_tags and en not in exceptions:
+                    exceptions[en] = f"{where} (matching native source tags; --richtext omitted)"
+                    richtext_open += 1
                 if en not in exceptions:
                     errors.append(f"Unlisted native open tags: {where}: {en!r}")
                 else:
                     open_rows.append(f"{where} <- {exceptions[en]}: {en!r}")
             elif unbalanced(zh):
                 errors.append(f"Unbalanced translation: {where}")
+    if args.richtext is not None:
+        wanted = [item["en"] for item in richtext]
+        missing = [en for en in wanted if not entries.get(en, "").strip()]
+        print(f"richtext_dialogue: {len(wanted) - len(missing)}/{len(wanted)}")
+        errors.extend(f"Missing or empty richtext_dialogue: {en!r}" for en in missing)
     if args.delta is not None:
         delta = json.loads(args.delta.read_text(encoding="utf-8"))
         for category, count in {"elements_added": 3, "ink_updated": 32}.items():
@@ -140,11 +166,11 @@ def main():
     original = ROOT / "zh/Text/04_Dialogue_and_Choices.txt"
     if hashlib.sha256(original.read_bytes()).hexdigest() != BASE_DIALOGUE_SHA256:
         errors.append("04_Dialogue_and_Choices.txt differs from v1 baseline bytes")
-    print(f"Native open-tag exceptions ({len(open_rows)} translated rows, {sum(map(len, NATIVE_OPEN.values()))} source entries):")
+    print(f"Native open-tag exceptions ({len(open_rows)} translated rows, {sum(map(len, NATIVE_OPEN.values())) + richtext_open} source entries):")
     print("\n".join(open_rows))
     if errors:
         raise SystemExit("FAIL:\n" + "\n".join(errors))
-    print(f"PASS: {total} entries; tag sequence differences 0; empty values 0; unescaped '=' 0; conflicting keys 0; 04 SHA256 unchanged.")
+    print(f"PASS: {total} entries; tag sequence differences 0; empty values 0; unescaped '=' 0; unescaped '//' 0; conflicting keys 0; 04 SHA256 unchanged.")
 
 
 if __name__ == "__main__":

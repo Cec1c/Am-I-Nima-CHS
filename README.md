@@ -7,7 +7,7 @@
 [![Release](https://img.shields.io/github/v/release/Cec1c/Am-I-Nima-CHS?style=flat-square&label=Release&color=32e79a)](https://github.com/Cec1c/Am-I-Nima-CHS/releases/latest)
 [![Stars](https://img.shields.io/github/stars/Cec1c/Am-I-Nima-CHS?style=flat-square&label=Stars&color=ffd33d)](https://github.com/Cec1c/Am-I-Nima-CHS/stargazers)
 ![框架：BepInEx 5.x + XUnity](https://img.shields.io/static/v1?label=%E6%A1%86%E6%9E%B6&message=BepInEx%205.x%20%2B%20XUnity&color=2563EB&style=flat-square)
-![插件：NimaChineseSearch v2.2.0](https://img.shields.io/static/v1?label=NimaChineseSearch&message=v2.2.0&color=F97316&style=flat-square)
+![插件：NimaChineseSearch v2.3.0](https://img.shields.io/static/v1?label=NimaChineseSearch&message=v2.3.0&color=F97316&style=flat-square)
 ![平台：Windows / Steam](https://img.shields.io/static/v1?label=%E5%B9%B3%E5%8F%B0&message=Windows%20%2F%20Steam&color=1B2838&style=flat-square&logo=steam&logoColor=white)
 [![License](https://img.shields.io/github/license/Cec1c/Am-I-Nima-CHS?style=flat-square&label=License&color=2563EB)](LICENSE)
 
@@ -18,8 +18,8 @@
 </div>
 
 > [!NOTE]
-> 本仓库 Fork 自原作者 Azure 的 [Boolean137/Am-I-Nima-CHS](https://github.com/Boolean137/Am-I-Nima-CHS)（v1.0），在完整保留原版主剧情词库的基础上补全至 v2.2。
-> 普通玩家请前往 [Releases 最新版](https://github.com/Cec1c/Am-I-Nima-CHS/releases/latest)，展开页面底部 **Assets**，下载 **`Am_I_Nima_CHS_Patch_v2.2.zip`**，解压即可使用；**不要下载 `Source code (zip)`**。
+> 本仓库 Fork 自原作者 Azure 的 [Boolean137/Am-I-Nima-CHS](https://github.com/Boolean137/Am-I-Nima-CHS)（v1.0），在完整保留原版主剧情词库的基础上补全至 v2.3。
+> 普通玩家请前往 [Releases 最新版](https://github.com/Cec1c/Am-I-Nima-CHS/releases/latest)，展开页面底部 **Assets**，下载 **`Am_I_Nima_CHS_Patch_v2.3.zip`**，解压即可使用；**不要下载 `Source code (zip)`**。
 
 ## 重绘效果预览（无剧透）
 
@@ -37,7 +37,7 @@
 
 适用于 Windows / Steam 版游戏，无需安装开发工具。
 
-1. 从 [Releases 最新版](https://github.com/Cec1c/Am-I-Nima-CHS/releases/latest) 下载 **`Am_I_Nima_CHS_Patch_v2.2.zip`**。
+1. 从 [Releases 最新版](https://github.com/Cec1c/Am-I-Nima-CHS/releases/latest) 下载 **`Am_I_Nima_CHS_Patch_v2.3.zip`**。
 2. 关闭游戏。在 Steam 中右键游戏，选择「管理 → 浏览本地文件」，将压缩包内**全部内容解压覆盖至游戏根目录**，与 `Am I Nima.exe` 放在同一级，不要再套一层补丁文件夹。
 3. 确认游戏语言为 **English**，正常启动游戏即可游玩。
 
@@ -71,10 +71,11 @@
 
 探索中的英语双关线索保留原词，恐龙冷笑话附简短原梗，方便自行推理；文档不列出密码答案。
 
-## v2.2 完整汉化与改进一览
+## v2.3 完整汉化与改进一览
 
 | 内容 | 更新范围 |
 | --- | --- |
+| 富文本剧情全量补齐 | 新增独立词库 `zh/Text/06_RichText_Dialogue.txt`，补齐全游戏 **383 条**含 `<b>` / `<i>` / `<size>` / `<color>` / `<br>` 等 TMP 富文本标签的剧情键位，完整保留加粗、斜体、字号、变色与分行排版，消除富文本台词漏回英文的问题 |
 | 官方 V1.0.8 适配 | 新增 **3 个番茄男孩词卡**，补齐 **32 条官方纠错与修订剧情键位**，同时向下兼容旧版游戏；基于新版游戏重新编译验证 |
 | 探索与剧情 | 补齐审计清单中的 **73 条探索交互 + 66 条 Ink 剧情 / 心理 / 结局文本**，保留富文本与语音指令，存入 `05_Exploration_and_Extra.txt`；原版 `04_Dialogue_and_Choices.txt` 保持不变 |
 | 概念词卡 | 保留原有 **445 条**译名，新增 **19 条**缺失词卡与 **4 条**空格变体 |
@@ -84,6 +85,10 @@
 | 游戏内汉化署名 | 主菜单「制作人员」与结局滚动致谢沿用原生样式，新增「简体中文汉化补丁」区块；主标题版本号旁追加单行署名 |
 
 上述文本数量对应源码与游戏资产审计清单。
+
+## 更新日志
+
+- **v2.3**：全量补齐 383 条 TMP 富文本剧情键位，保留原文强调样式与分行排版；插件同步升级至 v2.3.0。
 
 ## 单独使用搜索增强
 
@@ -101,7 +106,7 @@
 
 ### 前置依赖与安装命令
 
-需要 Windows、已安装的游戏、包含 Roslyn 编译器的 **.NET SDK**，以及 BepInEx / XUnity / 中文字体运行时。可先安装上方 v2.2 发行包取得完整运行时；也可向构建脚本提供 `Am_I_Nima_CHS_Patch_v1.0.zip` 基础包。源码下载不包含运行时、字体或编译后的 DLL。
+需要 Windows、已安装的游戏、包含 Roslyn 编译器的 **.NET SDK**，以及 BepInEx / XUnity / 中文字体运行时。可先安装上方 v2.3 发行包取得完整运行时；也可向构建脚本提供 `Am_I_Nima_CHS_Patch_v1.0.zip` 基础包。源码下载不包含运行时、字体或编译后的 DLL。
 
 关闭游戏，在本源码仓库目录打开 PowerShell，替换实际路径后执行：
 
@@ -115,7 +120,7 @@
 
 脚本自动选择已安装的稳定版 .NET SDK，引用当前游戏 `Am I Nima_Data\Managed` 下的 DLL 编译单文件插件，无需 NuGet。随后同步词库、`zh/Texture/*.png` 和配置，并校验安装文件 SHA256；日间日记、夜间日记和软木板三张图必须齐全。成功时输出 `Compile PASS` 和 `Install PASS`。
 
-安装仅写入 BepInEx、运行时加载器和字体路径，不修改 `Assembly-CSharp.dll` 或其他原版资产；再次执行会更新本补丁的同名文件和翻译配置。目标目录已有**与当前源码一致的 2.2.0.0 插件**时，可加 `-SkipCompile` 仅同步数据；从 v2.1 或更早版本升级或插件源码有变化时应重新编译。游戏更新后也应重新编译并确认效果。
+安装仅写入 BepInEx、运行时加载器和字体路径，不修改 `Assembly-CSharp.dll` 或其他原版资产；再次执行会更新本补丁的同名文件和翻译配置。目标目录已有**与当前源码一致的 2.3.0.0 插件**时，可加 `-SkipCompile` 仅同步数据；从 v2.2 或更早版本升级或插件源码有变化时应重新编译。游戏更新后也应重新编译并确认效果。
 
 ### 在临时目录演练
 
@@ -129,7 +134,7 @@ $trial = Join-Path $env:TEMP 'nima-chs-v2-trial'
   -BaseZip 'C:\Downloads\Am_I_Nima_CHS_Patch_v1.0.zip'
 ```
 
-临时安装不含游戏可执行程序。实际启动游戏后，可查看 `BepInEx\LogOutput.log` 中的 `NimaChineseSearch v2.2.0 loaded`、F8 状态和加载错误。
+临时安装不含游戏可执行程序。实际启动游戏后，可查看 `BepInEx\LogOutput.log` 中的 `NimaChineseSearch v2.3.0 loaded`、F8 状态和加载错误。
 
 ### 配置与排查
 
@@ -153,6 +158,7 @@ $trial = Join-Path $env:TEMP 'nima-chs-v2-trial'
 | `zh/Text/03_UI_and_Regex.txt` | 系统 UI、教程与动态文本正则 |
 | `zh/Text/04_Dialogue_and_Choices.txt` | 原版主剧情词库 |
 | `zh/Text/05_Exploration_and_Extra.txt` | 新增探索与漏翻剧情 |
+| `zh/Text/06_RichText_Dialogue.txt` | 383 条保留 TMP 标签的富文本剧情精确键 |
 | `zh/Texture/` | 日间日记、夜间日记与地下室软木板中文重绘成品 |
 | `NimaChineseSearch.cs` | 搜索、分类保护、F8、指定贴图替换与游戏内署名；单文件插件 |
 | `config/AutoTranslatorConfig.ini` | 随补丁安装的翻译配置 |
@@ -164,10 +170,10 @@ $trial = Join-Path $env:TEMP 'nima-chs-v2-trial'
 
 ### 词库规则与校验
 
-词库使用 **UTF-8 无 BOM**；内部等号写作 `%3D`，换行写作字面 `\n`，回车写作 `\r`。原生开放标签按原文顺序保留，校验报告会列出其来源行。权威审计清单由游戏资产提取，保存在仓库外；将下方清单路径换为本地实际路径。`--delta` 可选，用于校验 V1.0.8 的 3 条词卡与 32 条剧情增量；省略时沿用原有全量校验。`$trial` 对应上方已完成的临时安装目录。
+词库使用 **UTF-8 无 BOM**；内部等号写作 `%3D`，换行写作字面 `\n`，回车写作 `\r`。非注释行不能包含未转义的 `//`，否则 XUnity 会将后续内容当作行内注释截断。原生开放标签按原文顺序保留，校验报告会列出其来源行。权威审计清单由游戏资产提取，保存在仓库外；将下方清单路径换为本地实际路径。`--delta` 可选，用于校验 V1.0.8 的 3 条词卡与 32 条剧情增量；`--richtext` 可选，用于校验 383 条富文本剧情覆盖率，并追溯原生开放标签的清单行号。省略这些可选参数仍会校验全部词库；`06_RichText_Dialogue.txt` 的原生开放标签须与译文标签序列完全一致。`$trial` 对应上方已完成的临时安装目录。
 
 ```powershell
-python .\tools\validate_translations.py --manifest 'C:\audit\missing_texts_manifest.json' --delta 'C:\audit\v108_delta_manifest.json'
+python .\tools\validate_translations.py --manifest 'C:\audit\missing_texts_manifest.json' --delta 'C:\audit\v108_delta_manifest.json' --richtext 'C:\audit\v23_richtext_manifest.json'
 .\tools\test_plugin.ps1 -InstalledDir $trial `
   -ManagedDir 'D:\SteamLibrary\steamapps\common\Am I Nima\Am I Nima_Data\Managed'
 ```

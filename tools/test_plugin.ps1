@@ -14,7 +14,7 @@ foreach ($name in @('0Harmony.dll', 'BepInEx.dll')) {
     [Reflection.Assembly]::LoadFrom((Join-Path $InstalledDir "BepInEx\core\$name")) | Out-Null
 }
 $assembly = [Reflection.Assembly]::LoadFrom((Join-Path $InstalledDir 'BepInEx\plugins\NimaChineseSearch.dll'))
-if ($assembly.GetName().Version -ne [version]'2.2.0.0') { throw 'Expected plugin assembly version 2.2.0.0.' }
+if ($assembly.GetName().Version -ne [version]'2.3.0.0') { throw 'Expected plugin assembly version 2.3.0.0.' }
 $plugin = $assembly.GetType('NimaChineseSearch.NimaChineseSearchPlugin', $true)
 $static = [Reflection.BindingFlags]'Static,NonPublic'
 $instance = [Reflection.BindingFlags]'Instance,NonPublic'
@@ -142,4 +142,4 @@ foreach ($case in $textureCases) {
     $result = $textureFile.Invoke($null, [object[]]@($case[0], $case[1]))
     if ($result -cne $case[2]) { throw "Custom texture selection: $($case[0]) / $($case[1])" }
 }
-Write-Host 'PASS: plugin 2.2.0.0; 21 search cases; 43 category cases (plain / U+180E / U+200B / mixed); 19 texture-name cases; 8 real target signatures (reflection).'
+Write-Host 'PASS: plugin 2.3.0.0; 21 search cases; 43 category cases (plain / U+180E / U+200B / mixed); 19 texture-name cases; 8 real target signatures (reflection).'

@@ -25,11 +25,11 @@ foreach ($name in @('DiaryPages.png', 'DiaryPages_Night.png', 'Basement_Corkboar
 }
 $sourceTextureFiles = @(Get-ChildItem -LiteralPath $textureSource -Filter '*.png' -File | Sort-Object Name)
 
-# SkipCompile is for an already-built v2.2 plugin, never an older DLL.
+# SkipCompile is for an already-built v2.3 plugin, never an older DLL.
 if ($SkipCompile) {
-    if (!(Test-Path -LiteralPath $pluginDll)) { throw 'SkipCompile requires an installed v2.2 NimaChineseSearch.dll.' }
-    if ([Reflection.AssemblyName]::GetAssemblyName($pluginDll).Version -ne [version]'2.2.0.0') {
-        throw 'SkipCompile requires NimaChineseSearch assembly version 2.2.0.0.'
+    if (!(Test-Path -LiteralPath $pluginDll)) { throw 'SkipCompile requires an installed v2.3 NimaChineseSearch.dll.' }
+    if ([Reflection.AssemblyName]::GetAssemblyName($pluginDll).Version -ne [version]'2.3.0.0') {
+        throw 'SkipCompile requires NimaChineseSearch assembly version 2.3.0.0.'
     }
 }
 
@@ -138,7 +138,7 @@ $installedConfig = Get-Content -LiteralPath (Join-Path $configTarget 'AutoTransl
 foreach ($setting in @('MaxCharactersPerTranslation=2500', 'EnableTextureTranslation=False', 'EnableTextureScanOnSceneLoad=False', 'IgnoreTextStartingWith=\u180e;\u200b;', 'FallbackFontTextMeshPro=arialuni_sdf_u2022')) {
     if (!$installedConfig.Contains($setting)) { throw "Installed config missing: $setting" }
 }
-if ([Reflection.AssemblyName]::GetAssemblyName($pluginDll).Version -ne [version]'2.2.0.0') { throw 'Installed plugin version mismatch.' }
+if ([Reflection.AssemblyName]::GetAssemblyName($pluginDll).Version -ne [version]'2.3.0.0') { throw 'Installed plugin version mismatch.' }
 Write-Host "Install PASS: $GameDir"
-Write-Host "Plugin: 2.2.0.0; dictionaries: $($sourceTextFiles.Count); custom textures: $($sourceTextureFiles.Count) (day/night diary + corkboard); SHA256 readback: PASS."
+Write-Host "Plugin: 2.3.0.0; dictionaries: $($sourceTextFiles.Count); custom textures: $($sourceTextureFiles.Count) (day/night diary + corkboard); SHA256 readback: PASS."
 Write-Host 'Start the game in English. F8 switches bilingual cards / original artwork; Alt+T toggles XUnity text.'

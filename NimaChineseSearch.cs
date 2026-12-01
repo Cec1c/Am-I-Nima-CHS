@@ -11,12 +11,12 @@ using UnityEngine;
 using UnityEngine.Localization.Components;
 using UnityEngine.UI;
 
-[assembly: AssemblyVersion("2.2.0.0")]
-[assembly: AssemblyFileVersion("2.2.0.0")]
+[assembly: AssemblyVersion("2.3.0.0")]
+[assembly: AssemblyFileVersion("2.3.0.0")]
 
 namespace NimaChineseSearch
 {
-    [BepInPlugin("com.nima.chinesesearch", "Nima Chinese Search", "2.2.0")]
+    [BepInPlugin("com.nima.chinesesearch", "Nima Chinese Search", "2.3.0")]
     public class NimaChineseSearchPlugin : BaseUnityPlugin
     {
         private const string IgnorePrefix = "\u200b";
@@ -60,7 +60,7 @@ namespace NimaChineseSearch
                 Patch(typeof(RoomSection), "EnterRoomSection", Type.EmptyTypes, null, "RoomSectionPostfix");
                 Patch(typeof(CreditsController), "Awake", Type.EmptyTypes, null, "CreditsPostfix");
                 Patch(typeof(GameVersionText), "Awake", Type.EmptyTypes, null, "VersionPostfix");
-                Logger.LogInfo("NimaChineseSearch v2.2.0 loaded. Search keys: " + _termsByKey.Count + "; Chinese labels: " + _displayZhByKey.Count + ". F8: bilingual cards / original artwork.");
+                Logger.LogInfo("NimaChineseSearch v2.3.0 loaded. Search keys: " + _termsByKey.Count + "; Chinese labels: " + _displayZhByKey.Count + ". F8: bilingual cards / original artwork.");
             }
             catch (Exception ex)
             {
