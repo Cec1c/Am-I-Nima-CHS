@@ -7,7 +7,7 @@
 [![Release](https://img.shields.io/github/v/release/Cec1c/Am-I-Nima-CHS?style=flat-square&label=Release&color=32e79a)](https://github.com/Cec1c/Am-I-Nima-CHS/releases/latest)
 [![Stars](https://img.shields.io/github/stars/Cec1c/Am-I-Nima-CHS?style=flat-square&label=Stars&color=ffd33d)](https://github.com/Cec1c/Am-I-Nima-CHS/stargazers)
 ![框架：BepInEx 5.x + XUnity](https://img.shields.io/static/v1?label=%E6%A1%86%E6%9E%B6&message=BepInEx%205.x%20%2B%20XUnity&color=2563EB&style=flat-square)
-![插件：NimaChineseSearch v2.3.0](https://img.shields.io/static/v1?label=NimaChineseSearch&message=v2.3.0&color=F97316&style=flat-square)
+![插件：NimaChineseSearch v2.4.0](https://img.shields.io/static/v1?label=NimaChineseSearch&message=v2.4.0&color=F97316&style=flat-square)
 ![平台：Windows / Steam](https://img.shields.io/static/v1?label=%E5%B9%B3%E5%8F%B0&message=Windows%20%2F%20Steam&color=1B2838&style=flat-square&logo=steam&logoColor=white)
 [![License](https://img.shields.io/github/license/Cec1c/Am-I-Nima-CHS?style=flat-square&label=License&color=2563EB)](LICENSE)
 
@@ -18,14 +18,14 @@
 </div>
 
 > [!NOTE]
-> 本仓库 Fork 自原作者 Azure 的 [Boolean137/Am-I-Nima-CHS](https://github.com/Boolean137/Am-I-Nima-CHS)（v1.0），在完整保留原版主剧情词库的基础上补全至 v2.3。
-> 普通玩家请前往 [Releases 最新版](https://github.com/Cec1c/Am-I-Nima-CHS/releases/latest)，展开页面底部 **Assets**，下载 **`Am_I_Nima_CHS_Patch_v2.3.zip`**，解压即可使用；**不要下载 `Source code (zip)`**。
+> 本仓库 Fork 自原作者 Azure 的 [Boolean137/Am-I-Nima-CHS](https://github.com/Boolean137/Am-I-Nima-CHS)（v1.0），在完整保留原版主剧情词库的基础上补全至 v2.4。
+> 普通玩家请前往 [Releases 最新版](https://github.com/Cec1c/Am-I-Nima-CHS/releases/latest)，展开页面底部 **Assets**，下载 **`Am_I_Nima_CHS_Patch_v2.4.zip`**，解压即可使用；**不要下载 `Source code (zip)`**。
 
 ## 重绘效果预览（无剧透）
 
 以下两张对比图均避开剧情正文与谜题密码。贴图由图像模型贴合原手绘风格重绘，再手工精修字形细节；点击图片可查看完整尺寸。
 
-![开局地下室软木板：左侧原版英文，右侧中文重绘，下方展示三处局部放大](assets/compare-corkboard.png)
+![地下室软木板：左侧原版英文，右侧中文重绘，下方展示三处局部放大](assets/compare-corkboard.png)
 
 地下室软木板保留原视力表，翻译海报与便签上的文字，并保留暗冷光影与手绘质感。图中提供三处放大对照。
 
@@ -37,7 +37,7 @@
 
 适用于 Windows / Steam 版游戏，无需安装开发工具。
 
-1. 从 [Releases 最新版](https://github.com/Cec1c/Am-I-Nima-CHS/releases/latest) 下载 **`Am_I_Nima_CHS_Patch_v2.3.zip`**。
+1. 从 [Releases 最新版](https://github.com/Cec1c/Am-I-Nima-CHS/releases/latest) 下载 **`Am_I_Nima_CHS_Patch_v2.4.zip`**。
 2. 关闭游戏。在 Steam 中右键游戏，选择「管理 → 浏览本地文件」，将压缩包内**全部内容解压覆盖至游戏根目录**，与 `Am I Nima.exe` 放在同一级，不要再套一层补丁文件夹。
 3. 确认游戏语言为 **English**，正常启动游戏即可游玩。
 
@@ -53,10 +53,12 @@
 游戏中的英文双关与贴图细节有时需要对照原文。游玩途中随时按 **F8**，无需重启或读档：
 
 - **词卡立即切为双语**：已显示和后续出现的概念词卡显示「中文译名 + 英文原词」。
-- **场景贴图实时切回原图**：当前打开的日间 / 夜间日记、开局地下室软木板原地切回对应英文素材。
+- **场景贴图实时切回原图**：当前打开的日间 / 夜间日记、地下室软木板原地切回对应英文素材。
 - **再按一次 F8 恢复中文**：词卡恢复纯中文，日记与软木板恢复中文重绘图。
 
 每次启动游戏默认使用纯中文模式。切换仅影响显示，不改动内部英文逻辑、合成规则与存档键。
+
+按下 F8 后，右上角会显示约 2 秒的当前模式提示。隐藏或因筛选收起的词卡、暂未激活的日记与软木板也会同步切换，再次显示时沿用当前模式。
 
 **Alt+T** 是 XUnity 原生的原文 / 译文切换键，用于剧情对话和系统 UI，与 F8 分工互补。词卡、日记和软木板使用 F8 对照，游戏内汉化作者署名保持显示。
 
@@ -71,16 +73,18 @@
 
 探索中的英语双关线索保留原词，恐龙冷笑话附简短原梗，方便自行推理；文档不列出密码答案。
 
-## v2.3 完整汉化与改进一览
+## v2.4 完整汉化与改进一览
 
 | 内容 | 更新范围 |
 | --- | --- |
+| F8 热键修复 | 修复默认 BepInEx 配置（`HideManagerGameObject = false`）下 Unity 2022 销毁管理器后 F8 无响应的问题，改由独立持久化宿主监听；无需修改配置 |
+| F8 切态与提示 | 同步刷新隐藏 / 筛选缓存词卡和未激活贴图，补全 `DiaryController.FadeIn` 挂钩；按键后右上角显示约 2 秒状态提示，暂停时也会正常消失 |
 | 富文本剧情全量补齐 | 新增独立词库 `zh/Text/06_RichText_Dialogue.txt`，补齐全游戏 **383 条**含 `<b>` / `<i>` / `<size>` / `<color>` / `<br>` 等 TMP 富文本标签的剧情键位，完整保留加粗、斜体、字号、变色与分行排版，消除富文本台词漏回英文的问题 |
 | 官方 V1.0.8 适配 | 新增 **3 个番茄男孩词卡**，补齐 **32 条官方纠错与修订剧情键位**，同时向下兼容旧版游戏；基于新版游戏重新编译验证 |
 | 探索与剧情 | 补齐审计清单中的 **73 条探索交互 + 66 条 Ink 剧情 / 心理 / 结局文本**，保留富文本与语音指令，存入 `05_Exploration_and_Extra.txt`；原版 `04_Dialogue_and_Choices.txt` 保持不变 |
 | 概念词卡 | 保留原有 **445 条**译名，新增 **19 条**缺失词卡与 **4 条**空格变体 |
 | 系统界面 | 补齐 **166 条非人名 UI 条目**，覆盖暂停、设置、存读档、教程、排序、历史记录、梦境与结局提示；制作人员真实姓名保持原文 |
-| 场景与日记重绘 | 日间荧光黄绿、夜间冷青双版日记与开局地下室软木板中文重绘；保留视力表原样，三图定点替换，支持 F8 实时切回原图 |
+| 场景与日记重绘 | 日间荧光黄绿、夜间冷青双版日记与地下室软木板中文重绘；保留视力表原样，三图定点替换，支持 F8 实时切回原图 |
 | 底层缺陷修复 | `MaxCharactersPerTranslation` 从 200 提高至 2500，修复长台词跳过；修复中文分类筛选失效；以 TMP 原生零宽字符 `\u200B` 替换 `\u180E`，消除前缀缺字方框 |
 | 游戏内汉化署名 | 主菜单「制作人员」与结局滚动致谢沿用原生样式，新增「简体中文汉化补丁」区块；主标题版本号旁追加单行署名 |
 
@@ -88,6 +92,7 @@
 
 ## 更新日志
 
+- **v2.4**：修复默认 BepInEx 配置（`HideManagerGameObject = false`）下 Unity 2022 销毁管理器导致 F8 无响应的问题，改用独立持久化热键宿主；切态覆盖隐藏词卡与未激活贴图，补全 `DiaryController.FadeIn` 挂钩，并增加右上角约 2 秒状态提示。
 - **v2.3**：全量补齐 383 条 TMP 富文本剧情键位，保留原文强调样式与分行排版；插件同步升级至 v2.3.0，并修复制作人员/结局滚动致谢页静态布局下汉化署名与原名单重叠的问题。
 
 ## 单独使用搜索增强
@@ -106,7 +111,7 @@
 
 ### 前置依赖与安装命令
 
-需要 Windows、已安装的游戏、包含 Roslyn 编译器的 **.NET SDK**，以及 BepInEx / XUnity / 中文字体运行时。可先安装上方 v2.3 发行包取得完整运行时；也可向构建脚本提供 `Am_I_Nima_CHS_Patch_v1.0.zip` 基础包。源码下载不包含运行时、字体或编译后的 DLL。
+需要 Windows、已安装的游戏、包含 Roslyn 编译器的 **.NET SDK**，以及 BepInEx / XUnity / 中文字体运行时。可先安装上方 v2.4 发行包取得完整运行时；也可向构建脚本提供 `Am_I_Nima_CHS_Patch_v1.0.zip` 基础包。源码下载不包含运行时、字体或编译后的 DLL。
 
 关闭游戏，在本源码仓库目录打开 PowerShell，替换实际路径后执行：
 
@@ -120,7 +125,7 @@
 
 脚本自动选择已安装的稳定版 .NET SDK，引用当前游戏 `Am I Nima_Data\Managed` 下的 DLL 编译单文件插件，无需 NuGet。随后同步词库、`zh/Texture/*.png` 和配置，并校验安装文件 SHA256；日间日记、夜间日记和软木板三张图必须齐全。成功时输出 `Compile PASS` 和 `Install PASS`。
 
-安装仅写入 BepInEx、运行时加载器和字体路径，不修改 `Assembly-CSharp.dll` 或其他原版资产；再次执行会更新本补丁的同名文件和翻译配置。目标目录已有**与当前源码一致的 2.3.0.0 插件**时，可加 `-SkipCompile` 仅同步数据；从 v2.2 或更早版本升级或插件源码有变化时应重新编译。游戏更新后也应重新编译并确认效果。
+安装仅写入 BepInEx、运行时加载器和字体路径，不修改 `Assembly-CSharp.dll` 或其他原版资产；再次执行会更新本补丁的同名文件和翻译配置。目标目录已有**与当前源码一致的 2.4.0.0 插件**时，可加 `-SkipCompile` 仅同步数据；从 v2.3 或更早版本升级或插件源码有变化时应重新编译。游戏更新后也应重新编译并确认效果。
 
 ### 在临时目录演练
 
@@ -134,7 +139,7 @@ $trial = Join-Path $env:TEMP 'nima-chs-v2-trial'
   -BaseZip 'C:\Downloads\Am_I_Nima_CHS_Patch_v1.0.zip'
 ```
 
-临时安装不含游戏可执行程序。实际启动游戏后，可查看 `BepInEx\LogOutput.log` 中的 `NimaChineseSearch v2.3.0 loaded`、F8 状态和加载错误。
+临时安装不含游戏可执行程序。实际启动游戏后，可查看 `BepInEx\LogOutput.log` 中的 `NimaChineseSearch v2.4.0 loaded`、`NimaChineseSearch F8 hotkey listener active.`、F8 状态和加载错误。
 
 ### 配置与排查
 
@@ -178,7 +183,7 @@ python .\tools\validate_translations.py --manifest 'C:\audit\missing_texts_manif
   -ManagedDir 'D:\SteamLibrary\steamapps\common\Am I Nima\Am I Nima_Data\Managed'
 ```
 
-插件离线测试读取真实游戏类型，覆盖 21 个搜索用例（含 V1.0.8 新词卡的中文、部分字与英文检索）、43 个类别转换 / 恢复用例（含新旧零宽前缀）、19 个贴图名称用例和 8 处目标方法签名。词库校验也检查三条多行教程的 CRLF 与纯 LF 兼容键。F8 按键、异步本地化、文字布局、日记 / 软木板显示及致谢滚动需在游戏中验收。
+插件离线测试读取真实游戏类型，覆盖 21 个搜索用例（含 V1.0.8 新词卡的中文、部分字与英文检索）、43 个类别转换 / 恢复用例（含新旧零宽前缀）、19 个贴图名称用例、9 处目标方法签名（含 `DiaryController.FadeIn`）和 4 组静态致谢坐标用例；另校验单一独立热键宿主及 4 组模式提示文案。词库校验也检查三条多行教程的 CRLF 与纯 LF 兼容键。F8 按键与跨场景存活、状态提示、异步本地化、文字布局、日记 / 软木板显示及致谢滚动需在游戏中验收。
 
 ### 日记图重建
 

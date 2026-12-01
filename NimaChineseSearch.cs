@@ -11,12 +11,12 @@ using UnityEngine;
 using UnityEngine.Localization.Components;
 using UnityEngine.UI;
 
-[assembly: AssemblyVersion("2.3.0.0")]
-[assembly: AssemblyFileVersion("2.3.0.0")]
+[assembly: AssemblyVersion("2.4.0.0")]
+[assembly: AssemblyFileVersion("2.4.0.0")]
 
 namespace NimaChineseSearch
 {
-    [BepInPlugin("com.nima.chinesesearch", "Nima Chinese Search", "2.3.0")]
+    [BepInPlugin("com.nima.chinesesearch", "Nima Chinese Search", "2.4.0")]
     public class NimaChineseSearchPlugin : BaseUnityPlugin
     {
         private const string IgnorePrefix = "\u200b";
@@ -31,6 +31,7 @@ namespace NimaChineseSearch
             { "预言", "Prophetic" }, { "番茄男孩", "Tomato Boy" }, { "收藏", "Favourite" }
         };
         private static bool _bilingualMode;
+        private static HotkeyRunner _hotkeyHost;
         private static ManualLogSource _log;
         private Harmony _harmony;
         private static readonly Dictionary<string, string> _textureFiles = new Dictionary<string, string>
@@ -57,10 +58,18 @@ namespace NimaChineseSearch
                 // This runs AFTER Unity's persistent localization listeners, including asynchronous updates.
                 Patch(typeof(LocalizeStringEvent), "UpdateString", new Type[] { typeof(string) }, null, "LocalizedTextPostfix");
                 Patch(typeof(DiaryController), "OnEnable", Type.EmptyTypes, null, "DiaryPostfix");
+                Patch(typeof(DiaryController), "FadeIn", Type.EmptyTypes, null, "DiaryPostfix");
                 Patch(typeof(RoomSection), "EnterRoomSection", Type.EmptyTypes, null, "RoomSectionPostfix");
                 Patch(typeof(CreditsController), "Awake", Type.EmptyTypes, null, "CreditsPostfix");
                 Patch(typeof(GameVersionText), "Awake", Type.EmptyTypes, null, "VersionPostfix");
-                Logger.LogInfo("NimaChineseSearch v2.3.0 loaded. Search keys: " + _termsByKey.Count + "; Chinese labels: " + _displayZhByKey.Count + ". F8: bilingual cards / original artwork.");
+                if (_hotkeyHost == null)
+                {
+                    GameObject host = new GameObject("___NimaChineseSearchHost");
+                    host.hideFlags = HideFlags.HideAndDontSave;
+                    UnityEngine.Object.DontDestroyOnLoad(host);
+                    _hotkeyHost = host.AddComponent<HotkeyRunner>();
+                }
+                Logger.LogInfo("NimaChineseSearch v2.4.0 loaded. Search keys: " + _termsByKey.Count + "; Chinese labels: " + _displayZhByKey.Count + ". F8: bilingual cards / original artwork.");
             }
             catch (Exception ex)
             {
@@ -81,16 +90,95 @@ namespace NimaChineseSearch
                 postfix == null ? null : new HarmonyMethod(typeof(NimaChineseSearchPlugin), postfix));
         }
 
-        private void Update()
+        private static void ToggleBilingualMode()
         {
-            if (!Input.GetKeyDown(KeyCode.F8)) return;
             _bilingualMode = !_bilingualMode;
-            foreach (Concept concept in UnityEngine.Object.FindObjectsOfType<Concept>())
+            foreach (Concept concept in UnityEngine.Object.FindObjectsOfType<Concept>(true))
                 RefreshConcept(concept);
             _trackedRenderers.RemoveAll(renderer => renderer == null);
             foreach (SpriteRenderer renderer in _trackedRenderers)
-                if (renderer.gameObject.activeInHierarchy) RefreshSprite(renderer);
-            Logger.LogInfo(_bilingualMode ? "F8: bilingual cards, original artwork." : "F8: Chinese cards and artwork.");
+                RefreshSprite(renderer);
+            _log.LogInfo(_bilingualMode ? "F8: bilingual cards, original artwork." : "F8: Chinese cards and artwork.");
+        }
+
+        private static string ToastMessage(bool bilingualMode, bool hasChineseLabels)
+        {
+            if (hasChineseLabels)
+                return bilingualMode ? "F8：词卡中英双语 / 场景原图" : "F8：中文词卡 / 中文重绘图";
+            return bilingualMode ? "F8: Bilingual / Original" : "F8: Default";
+        }
+
+        private sealed class HotkeyRunner : MonoBehaviour
+        {
+            private GameObject _toastRoot;
+            private TextMeshProUGUI _toastLabel;
+            private float _toastRemaining;
+
+            private void Start()
+            {
+                _log.LogInfo("NimaChineseSearch F8 hotkey listener active.");
+            }
+
+            private void Update()
+            {
+                if (_toastRoot != null && _toastRoot.activeSelf)
+                {
+                    _toastRemaining -= Time.unscaledDeltaTime;
+                    if (_toastRemaining <= 0f) _toastRoot.SetActive(false);
+                }
+                if (Input.GetKeyDown(KeyCode.F8))
+                {
+                    ToggleBilingualMode();
+                    ShowToast(ToastMessage(_bilingualMode, _displayZhByKey.Count > 0));
+                }
+            }
+
+            private void ShowToast(string message)
+            {
+                if (_toastRoot == null)
+                {
+                    _toastRoot = new GameObject("CHS_F8_Toast", typeof(RectTransform), typeof(Canvas),
+                        typeof(CanvasScaler), typeof(CanvasGroup));
+                    _toastRoot.hideFlags = HideFlags.HideAndDontSave;
+                    _toastRoot.transform.SetParent(transform, false);
+                    Canvas canvas = _toastRoot.GetComponent<Canvas>();
+                    canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+                    canvas.sortingOrder = 32767;
+                    CanvasScaler scaler = _toastRoot.GetComponent<CanvasScaler>();
+                    scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+                    scaler.referenceResolution = new Vector2(1920f, 1080f);
+                    CanvasGroup group = _toastRoot.GetComponent<CanvasGroup>();
+                    group.blocksRaycasts = false;
+                    group.interactable = false;
+
+                    GameObject panel = new GameObject("Panel", typeof(RectTransform), typeof(Image));
+                    panel.transform.SetParent(_toastRoot.transform, false);
+                    Image background = panel.GetComponent<Image>();
+                    background.color = new Color(0.08f, 0.08f, 0.10f, 0.84f);
+                    background.raycastTarget = false;
+                    RectTransform panelRt = (RectTransform)panel.transform;
+                    panelRt.anchorMin = panelRt.anchorMax = panelRt.pivot = new Vector2(1f, 1f);
+                    panelRt.anchoredPosition = new Vector2(-28f, -24f);
+                    panelRt.sizeDelta = new Vector2(360f, 44f);
+
+                    GameObject text = new GameObject("Text", typeof(RectTransform), typeof(TextMeshProUGUI));
+                    text.transform.SetParent(panel.transform, false);
+                    RectTransform textRt = (RectTransform)text.transform;
+                    textRt.anchorMin = Vector2.zero;
+                    textRt.anchorMax = Vector2.one;
+                    textRt.offsetMin = textRt.offsetMax = Vector2.zero;
+                    _toastLabel = text.GetComponent<TextMeshProUGUI>();
+                    _toastLabel.fontSize = 20f;
+                    _toastLabel.alignment = TextAlignmentOptions.Center;
+                    _toastLabel.color = Color.white;
+                    _toastLabel.raycastTarget = false;
+                    _toastLabel.enableWordWrapping = false;
+                    _toastLabel.overflowMode = TextOverflowModes.Overflow;
+                }
+                _toastLabel.text = IgnorePrefix + message;
+                _toastRemaining = 2.2f;
+                _toastRoot.SetActive(true);
+            }
         }
 
         private static void FilterPrefix(WordBank __instance, int i, out string __state)

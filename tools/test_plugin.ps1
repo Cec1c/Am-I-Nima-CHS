@@ -14,7 +14,7 @@ foreach ($name in @('0Harmony.dll', 'BepInEx.dll')) {
     [Reflection.Assembly]::LoadFrom((Join-Path $InstalledDir "BepInEx\core\$name")) | Out-Null
 }
 $assembly = [Reflection.Assembly]::LoadFrom((Join-Path $InstalledDir 'BepInEx\plugins\NimaChineseSearch.dll'))
-if ($assembly.GetName().Version -ne [version]'2.3.0.0') { throw 'Expected plugin assembly version 2.3.0.0.' }
+if ($assembly.GetName().Version -ne [version]'2.4.0.0') { throw 'Expected plugin assembly version 2.4.0.0.' }
 $plugin = $assembly.GetType('NimaChineseSearch.NimaChineseSearchPlugin', $true)
 $static = [Reflection.BindingFlags]'Static,NonPublic'
 $instance = [Reflection.BindingFlags]'Instance,NonPublic'
@@ -106,6 +106,7 @@ $targets = @(
     @([Concept], 'SetText', [type[]]@()),
     @([UnityEngine.Localization.Components.LocalizeStringEvent], 'UpdateString', [type[]]@([string])),
     @([DiaryController], 'OnEnable', [type[]]@()),
+    @([DiaryController], 'FadeIn', [type[]]@()),
     @([CreditsController], 'Awake', [type[]]@()),
     @([GameVersionText], 'Awake', [type[]]@()),
     @([RoomSection], 'EnterRoomSection', [type[]]@())
@@ -169,4 +170,30 @@ foreach ($case in $creditsCases) {
         throw "Static credits fallback offset changed: $($case[0])"
     }
 }
-Write-Host 'PASS: plugin 2.3.0.0; 21 search cases; 43 category cases (plain / U+180E / U+200B / mixed); 19 texture-name cases; 8 real target signatures (reflection); 4 static credits placement cases.'
+# Only the persistent host may listen for F8; a surviving BepInEx manager must not double-toggle it.
+$declared = [Reflection.BindingFlags]'Instance,Static,Public,NonPublic,DeclaredOnly'
+if ($null -ne $plugin.GetMethod('Update', $declared)) { throw 'Plugin must not declare an Update listener.' }
+$hostType = $plugin.GetNestedType('HotkeyRunner', [Reflection.BindingFlags]::NonPublic)
+if ($null -eq $hostType -or !$hostType.IsSubclassOf([UnityEngine.MonoBehaviour])) {
+    throw 'Persistent HotkeyRunner MonoBehaviour missing.'
+}
+foreach ($name in @('Start', 'Update')) {
+    $method = $hostType.GetMethod($name, $declared)
+    if ($null -eq $method -or $method.IsStatic -or $method.GetParameters().Count -ne 0) {
+        throw "HotkeyRunner lifecycle method missing: $name"
+    }
+}
+if ($null -eq $plugin.GetMethod('ToggleBilingualMode', $static)) { throw 'Static bilingual toggle missing.' }
+$toastMessage = $plugin.GetMethod('ToastMessage', $static)
+if ($null -eq $toastMessage) { throw 'Toast message helper missing.' }
+$toastCases = @(
+    @($true, $true, 'F8：词卡中英双语 / 场景原图'),
+    @($false, $true, 'F8：中文词卡 / 中文重绘图'),
+    @($true, $false, 'F8: Bilingual / Original'),
+    @($false, $false, 'F8: Default')
+)
+foreach ($case in $toastCases) {
+    $message = $toastMessage.Invoke($null, [object[]]@($case[0], $case[1]))
+    if ($message -cne $case[2]) { throw "Toast message mismatch: bilingual=$($case[0]), Chinese=$($case[1])" }
+}
+Write-Host 'PASS: plugin 2.4.0.0; 21 search cases; 43 category cases (plain / U+180E / U+200B / mixed); 19 texture-name cases; 9 real target signatures (reflection); 4 static credits placement cases; single persistent hotkey host; 4 toast messages.'
