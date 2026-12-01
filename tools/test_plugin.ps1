@@ -142,4 +142,31 @@ foreach ($case in $textureCases) {
     $result = $textureFile.Invoke($null, [object[]]@($case[0], $case[1]))
     if ($result -cne $case[2]) { throw "Custom texture selection: $($case[0]) / $($case[1])" }
 }
-Write-Host 'PASS: plugin 2.3.0.0; 21 search cases; 43 category cases (plain / U+180E / U+200B / mixed); 19 texture-name cases; 8 real target signatures (reflection).'
+# Both shipped credits scenes use these baked coordinates with their layout group disabled.
+$creditsY = $plugin.GetMethod('ComputeStaticCreditsY', $static)
+if ($null -eq $creditsY) { throw 'Static credits placement helper missing.' }
+$headerY = [single]-6460.3
+$namesY = [single]-6522.4
+$thanksY = [single]-6957.1
+$creditsCases = @(
+    @('level1 / level2', $thanksY),
+    @('missing thanks fallback', [single]($namesY - 435)),
+    @('thanks at names', $namesY),
+    @('thanks above names', $headerY)
+)
+foreach ($case in $creditsCases) {
+    $call = [object[]]@($headerY, $namesY, [single]$case[1], [single]0, [single]0)
+    $creditsY.Invoke($null, $call) | Out-Null
+    $chsHeaderY, $chsNamesY = [single]$call[3], [single]$call[4]
+    if ($chsHeaderY -ge $namesY - 100) { throw "Credits overlap original names: $($case[0])" }
+    if ([Math]::Abs(($chsNamesY - $chsHeaderY) - ($namesY - $headerY)) -gt 0.001) {
+        throw "Credits header/name spacing changed: $($case[0])"
+    }
+    if ($case[1] -lt $namesY) {
+        if ($chsNamesY -le $case[1] + 120) { throw "Credits overlap thanks: $($case[0])" }
+    }
+    elseif ([Math]::Abs($chsHeaderY - ($namesY - 165)) -gt 0.001) {
+        throw "Static credits fallback offset changed: $($case[0])"
+    }
+}
+Write-Host 'PASS: plugin 2.3.0.0; 21 search cases; 43 category cases (plain / U+180E / U+200B / mixed); 19 texture-name cases; 8 real target signatures (reflection); 4 static credits placement cases.'

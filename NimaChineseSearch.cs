@@ -234,20 +234,32 @@ namespace NimaChineseSearch
                 return;
             }
             if (container.Find("CHS_Credits_Header") != null) return;
-            Transform[] templates = new Transform[]
+            VerticalLayoutGroup layout = container.GetComponent<VerticalLayoutGroup>();
+            bool dynamicLayout = layout != null && layout.enabled;
+            RectTransform headerRt = container.Find("Text Section Header (4)") as RectTransform;
+            RectTransform namesRt = container.Find("Credit Section Role & Name (8)") as RectTransform;
+            RectTransform thanksRt = container.Find("Text Thanks For Playing") as RectTransform;
+            Transform[] templates = dynamicLayout ? new Transform[]
             {
-                container.Find("Spacer Medium (9)"), container.Find("Text Section Header (4)"),
-                container.Find("Spacer Smaller (6)"), container.Find("Credit Section Role & Name (8)")
-            };
+                container.Find("Spacer Medium (9)"), headerRt,
+                container.Find("Spacer Smaller (6)"), namesRt
+            } : new Transform[] { headerRt, namesRt };
             Transform anchor = container.Find("Spacer Large (2)");
-            if (anchor == null) anchor = container.Find("Text Thanks For Playing");
-            if (anchor == null || Array.Exists(templates, template => template == null))
+            if (anchor == null) anchor = thanksRt;
+            if ((dynamicLayout && anchor == null) || Array.Exists(templates, template => template == null))
             {
                 _log.LogWarning("Credits section templates or insertion anchor not found.");
                 return;
             }
-            string[] names = { "CHS_Credits_SpacerTop", "CHS_Credits_Header", "CHS_Credits_SpacerInner", "CHS_Credits_Names" };
-            int index = anchor.GetSiblingIndex();
+            string[] names = dynamicLayout
+                ? new string[] { "CHS_Credits_SpacerTop", "CHS_Credits_Header", "CHS_Credits_SpacerInner", "CHS_Credits_Names" }
+                : new string[] { "CHS_Credits_Header", "CHS_Credits_Names" };
+            float chsHeaderY = 0f, chsNamesY = 0f;
+            if (!dynamicLayout)
+                ComputeStaticCreditsY(headerRt.anchoredPosition.y, namesRt.anchoredPosition.y,
+                    thanksRt != null ? thanksRt.anchoredPosition.y : namesRt.anchoredPosition.y - 435f,
+                    out chsHeaderY, out chsNamesY);
+            int index = anchor != null ? anchor.GetSiblingIndex() : container.childCount;
             for (int i = 0; i < templates.Length; i++)
             {
                 Transform clone = UnityEngine.Object.Instantiate(templates[i], container, false);
@@ -255,15 +267,28 @@ namespace NimaChineseSearch
                 clone.SetSiblingIndex(index + i);
                 foreach (LocalizeStringEvent localizer in clone.GetComponentsInChildren<LocalizeStringEvent>(true))
                     localizer.enabled = false;
-                if (i == 1 || i == 3)
+                bool isHeader = clone.name == "CHS_Credits_Header";
+                if (isHeader || clone.name == "CHS_Credits_Names")
                 {
                     Transform textNames = clone.Find("Text Names");
                     TMP_Text label = (textNames != null ? textNames : clone).GetComponentInChildren<TMP_Text>(true);
-                    label.text = IgnorePrefix + (i == 1 ? "简体中文汉化补丁"
+                    label.text = IgnorePrefix + (isHeader ? "简体中文汉化补丁"
                         : "原版汉化 / 统筹：Azure (Boolean137)\n汉化补充 / 完善：Cec1c");
                 }
+                if (!dynamicLayout)
+                    ((RectTransform)clone).anchoredPosition = new Vector2(
+                        isHeader ? headerRt.anchoredPosition.x : namesRt.anchoredPosition.x,
+                        isHeader ? chsHeaderY : chsNamesY);
             }
-            LayoutRebuilder.ForceRebuildLayoutImmediate(container as RectTransform);
+            if (dynamicLayout) LayoutRebuilder.ForceRebuildLayoutImmediate(container as RectTransform);
+        }
+
+        private static void ComputeStaticCreditsY(float headerY, float namesY, float thanksY,
+            out float chsHeaderY, out float chsNamesY)
+        {
+            float sectionOffset = namesY - headerY;
+            chsHeaderY = thanksY < namesY ? namesY + (thanksY - namesY) * 0.38f : namesY - 165f;
+            chsNamesY = chsHeaderY + sectionOffset;
         }
 
         private static void VersionPostfix(GameVersionText __instance)
