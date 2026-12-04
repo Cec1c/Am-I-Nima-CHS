@@ -1,9 +1,9 @@
-《Am I Nima》简体中文汉化补丁 v2.4
+《Am I Nima》简体中文汉化补丁 v2.5
 ==================================================
 
 【一键安装（Release 发行包，推荐）】
 适用于 Windows / Steam 版游戏，无需安装开发工具。
-1. 从 https://github.com/Cec1c/Am-I-Nima-CHS/releases/latest 的 Assets 下载 Am_I_Nima_CHS_Patch_v2.4.zip，不要下载 Source code (zip)。
+1. 从 https://github.com/Cec1c/Am-I-Nima-CHS/releases/latest 的 Assets 下载 Am_I_Nima_CHS_Patch_v2.5.zip，不要下载 Source code (zip)。
 2. 关闭游戏。在 Steam 中右键游戏，选择「管理 → 浏览本地文件」，将压缩包内全部文件解压覆盖至 Am I Nima.exe 所在游戏根目录，不要再套一层补丁文件夹。
 3. 确认游戏语言为 English，正常启动游戏即可。
 
@@ -13,18 +13,24 @@
 - 每次启动默认：纯中文词卡、中文日记和地下室软木板。
 - F8 无缝切换：已显示与后续出现的概念词卡立即切为“中文译名 + 英文原词”，当前打开的日/夜日记与地下室软木板实时切回对应英文原图；再按一次恢复纯中文词卡与中文重绘图。无需重启或读档，不改动内部英文逻辑、合成规则与存档键。
 - v2.4 修复 F8 无响应：按下后右上角显示约 2 秒当前模式提示；隐藏或筛选收起的词卡、暂未激活的日记与软木板也会同步切换，再次显示时沿用当前模式，无需修改配置。
-- Alt+T：切换 XUnity 管理的剧情对话、系统 UI 原文与译文；词卡、日记和软木板使用 F8。游戏内汉化作者署名保持显示。
+- Alt+T：切换 XUnity 管理的系统 UI 原文与译文；v2.5 前置翻译后的对话与选项保持中文；词卡、日记和软木板使用 F8。游戏内汉化作者署名保持显示。
 - 中文多维模糊搜索：支持全词/部分字（“妈妈”/“妈”）、空格多词（“番茄 男”）、跳字子序列（“海学家”匹配“海洋生物学家”）及忽略部分标点。英文原词和原版同义词仍可用。
 探索中的英语双关线索保留原词，恐龙冷笑话附简短原梗，方便自行推理；本文不列出密码答案。
 
-【本次更新】
+【v2.5 融合升级】
+- 融合上游 v1.1 的前置翻译：对话与选项在显示前完成翻译，保留 Febucci 动态特效和富文本标签。
+- Nima 内心独白使用杨任东竹石体；系统中文字体提供动态 CJK 回退并校准字高，无可用系统字体时保留 arialuni 回退。
+- 新增 8 条隐藏 / 变体词卡、62 条 UI 变体，以及独立第 7 份词库中的 479 条对话增量。原 04 主剧情文件字节不变。
+- 修复 Word History 满 15 格复用时旧本地化事件覆盖新词，兼容新旧两套分类译名。
+
+【保留的完整汉化与功能】
 1. 补齐审计清单中的 73 条探索交互、66 条 Ink 剧情/心理/结局文本，存入 05_Exploration_and_Extra.txt；原版 04_Dialogue_and_Choices.txt 保持不变。
 2. 保留原有 445 条词卡译名，新增 19 条缺失词卡与 4 条空格变体。
 3. 补齐 166 条非人名 UI 条目，包括暂停、设置、教程、存读档、历史、排序、梦境与结局提示；真实制作人员姓名保持原文。
 4. 日记包含日间荧光黄绿、夜间冷青双版本简体正文与手绘涂鸦；地下室软木板中文重绘保留视力表原样。三张图定点替换，支持 F8 原图对照。
 5. MaxCharactersPerTranslation 从 200 提高至 2500，修复长台词跳过；修复中文分类筛选失效。
 6. 用 TMP 原生零宽字符 U+200B 替换 U+180E 文本前缀，消除词卡、致谢和标题署名前的缺字方框，并保留旧前缀筛选兼容。
-7. NimaChineseSearch 2.4.0 提供中文精确、部分字、多词、跳字和英文搜索，以及 F8 无缝双语/原图切换。
+7. NimaChineseSearch 2.5.0 提供中文精确、部分字、多词、跳字和英文搜索，以及 F8 无缝双语/原图切换。
 8. 主菜单「制作人员」与结局致谢沿用原生样式新增汉化小节，署名 Azure (Boolean137) 与汉化补充作者 Cec1c；标题版本号旁追加单行作者标识。
 9. 适配游戏官方 V1.0.8：新增 3 个番茄男孩词卡，补齐 32 条官方纠错与修订剧情键位，同时向下兼容旧版游戏，并基于新版游戏重新编译验证。
 10. 富文本剧情全量补齐：新增独立词库 zh/Text/06_RichText_Dialogue.txt，补齐全游戏 383 条含 <b>/<i>/<size>/<color>/<br> 等 TMP 富文本标签的剧情键位，完整保留原文加粗、斜体、字号、变色与分行排版，消除富文本台词漏回英文的问题，并修复制作人员/结局滚动致谢页静态布局下汉化署名与原名单重叠的问题。
@@ -32,30 +38,30 @@
 12. F8 切态同步覆盖隐藏/筛选缓存词卡与未激活贴图，补全 DiaryController.FadeIn 挂钩；按键后右上角显示约 2 秒状态提示，暂停时也会正常消失。
 
 【单独使用搜索增强】
-插件索引 BepInEx\Translation\<语言>\Text\*.txt；zh 目录还用于中文词卡显示。
+插件索引 BepInEx\Translation\<语言>\Text\*.txt；zh 目录还用于中文词卡与前置对话翻译，其他语言目录只提供搜索索引。
 只想用中文/模糊搜索、保留英文原版词卡、剧情和场景图时：
 1. 先按上方安装发行包，或按下方从源码构建安装，随后关闭游戏。
 2. 将游戏目录中的 BepInEx\Translation\zh\Text\01_Elements.txt 复制到新建的 BepInEx\Translation\search\Text\。源码中的 zh\Text\01_Elements.txt 也可使用。
 3. 移除本补丁的 BepInEx\Translation\zh 目录和 BepInEx\plugins\XUnity.AutoTranslator 翻译插件目录，保留 BepInEx 与 BepInEx\plugins\NimaChineseSearch.dll。
-此模式不显示中文词卡、不替换场景图，其他语言词库的搜索行为保持兼容。游戏内作者署名仍会显示；移除 XUnity 后，输入框及署名汉字需自行提供字体支持。
+此模式不显示中文词卡、不替换场景图，其他语言词库的搜索行为保持兼容。游戏内作者署名仍会显示。有可用系统中文字体时，插件自动提供动态 CJK 回退；否则需自行保留中文字体支持。
 
 【从源码自行构建】
 以下步骤面向维护者，在源码仓库目录执行；普通玩家使用一键发行包即可。
-需要 Windows、已安装的游戏、包含 Roslyn 的 .NET SDK，以及完整 BepInEx / XUnity / 中文字体运行时。可先安装 v2.4 发行包获得运行时；也可通过 -BaseZip 提供 Am_I_Nima_CHS_Patch_v1.0.zip 基础包。
+需要 Windows、已安装的游戏、包含 Roslyn 的 .NET SDK，以及完整 BepInEx / XUnity / 中文字体运行时。可先安装 v2.5 发行包获得运行时；也可通过 -BaseZip 提供 Am_I_Nima_CHS_Patch_v1.0.zip 基础包。
 源码仓库：https://github.com/Cec1c/Am-I-Nima-CHS
 关闭游戏，在源码目录打开 PowerShell，替换实际路径后执行：
 
 .\tools\build_and_install.ps1 -GameDir 'D:\SteamLibrary\steamapps\common\Am I Nima' -BaseZip 'C:\Downloads\Am_I_Nima_CHS_Patch_v1.0.zip'
 
-游戏目录已有完整运行时时可省略 -BaseZip。脚本自动选择稳定版 .NET SDK 的 Roslyn 编译器，引用游戏当前 Managed DLL 编译单文件插件，无需 NuGet，再同步词库、全部 PNG 和配置。
-日间日记、夜间日记与软木板三图必须齐全，并通过 SHA256 回读；成功时显示 Compile PASS / Install PASS。再次运行会覆盖本补丁的同名文件及翻译配置。
-只有目标目录已有与当前源码一致的 2.4.0.0 插件时，才使用 -SkipCompile 仅同步数据；从 v2.3 或更早版本升级或插件源码变化时应重新编译。游戏更新后也应重新编译并检查效果。
-只解压 v1.0 基础包得到的仍是旧补丁；源码包本身不含运行时、字体与 DLL。
+游戏目录已有完整运行时时可省略 -BaseZip。脚本自动选择稳定版 .NET SDK 的 Roslyn 编译器，引用游戏当前 Managed DLL 编译单文件插件，无需 NuGet，再同步 7 份词库、全部 PNG、手写字体和配置。
+日间日记、夜间日记与软木板三图必须齐全，并通过 SHA256 回读；手写字体从 fonts\YangRenDongZhuShiTi-2.ttf 安装至 BepInEx\plugins\YangRenDongZhuShiTi-2.ttf，也纳入 SHA256 回读。成功时显示 Compile PASS / Install PASS，以及“dictionaries: 7; custom textures: 3; handwriting font: YangRenDongZhuShiTi-2.ttf; SHA256 readback: PASS.”。再次运行会覆盖本补丁的同名文件及翻译配置。
+只有目标目录已有与当前源码一致的 2.5.0.0 插件时，才使用 -SkipCompile 仅同步数据；从 v2.4 或更早版本升级或插件源码变化时应重新编译。游戏更新后也应重新编译并检查效果。
+只解压 v1.0 基础包得到的仍是旧补丁；源码包含手写字体，BepInEx / XUnity 运行时、arialuni 回退字体与 DLL 由发行包或基础包提供。
 
 【临时目录演练】
 在源码目录通过 -ManagedDir 引用真实游戏 DLL，只往临时目录安装补丁：
 
-$trial = Join-Path $env:TEMP 'nima-chs-v2-trial'
+$trial = Join-Path $env:TEMP 'nima-chs-v25-trial'
 .\tools\build_and_install.ps1 -GameDir $trial -ManagedDir 'D:\SteamLibrary\steamapps\common\Am I Nima\Am I Nima_Data\Managed' -BaseZip 'C:\Downloads\Am_I_Nima_CHS_Patch_v1.0.zip'
 
 临时目录不含游戏本体，实际启动效果需在游戏中检查。完整词库规则与校验命令见源码 README.md；下方审计清单路径需替换为本地实际路径，$trial 对应刚完成的临时安装：
@@ -63,7 +69,11 @@ $trial = Join-Path $env:TEMP 'nima-chs-v2-trial'
 python .\tools\validate_translations.py --manifest 'C:\audit\missing_texts_manifest.json' --delta 'C:\audit\v108_delta_manifest.json' --richtext 'C:\audit\v23_richtext_manifest.json'
 .\tools\test_plugin.ps1 -InstalledDir $trial -ManagedDir 'D:\SteamLibrary\steamapps\common\Am I Nima\Am I Nima_Data\Managed'
 
---delta 可选，校验 V1.0.8 的 3 条词卡与 32 条剧情增量；--richtext 可选，校验 383 条富文本剧情覆盖率及原生开放标签的清单来源。省略这两个参数仍校验全部词库，06_RichText_Dialogue.txt 的原生开放标签须与译文标签序列完全一致。词库非注释行不能包含未转义的 //，否则 XUnity 会截断后续内容。
+--delta 可选，校验 V1.0.8 的 3 条词卡与 32 条剧情增量；--richtext 可选，校验 383 条富文本剧情覆盖率及原生开放标签的清单来源。省略这两个参数仍校验全部词库，06_RichText_Dialogue.txt 与 07_Upstream_v11_Dynamic_and_Variants.txt 的原生开放标签须与译文标签序列完全一致；第 7 份词库同时拒绝重复键。词库非注释行不能包含未转义的 //，否则 XUnity 会截断后续内容。
+
+【v2.5 新增源码文件】
+zh/Text/07_Upstream_v11_Dynamic_and_Variants.txt：479 条上游 v1.1 对话与动态特效变体。
+fonts/YangRenDongZhuShiTi-2.ttf：杨任东竹石体，安装到 BepInEx/plugins/ 下的同名文件。
 
 【配置与问题排查】
 - 确认补丁文件与 Am I Nima.exe 同级、游戏语言为 English。
@@ -71,9 +81,9 @@ python .\tools\validate_translations.py --manifest 'C:\audit\missing_texts_manif
 - 保持 MaxCharactersPerTranslation=2500。
 - 保持 IgnoreTextStartingWith=\u180e;\u200b;，同时跳过新旧前缀的插件托管文本。
 - 保持 EnableTextureTranslation=False 和 EnableTextureScanOnSceneLoad=False，日记与软木板由插件定点替换，无需全局贴图扫描。
-- 中文字体回退：FallbackFontTextMeshPro=arialuni_sdf_u2022，字体文件由发行包/基础包提供，位于游戏根目录。
+- 无可用系统中文字体时的回退：FallbackFontTextMeshPro=arialuni_sdf_u2022，字体文件由发行包/基础包提供，位于游戏根目录。
 - 贴图目录：BepInEx\Translation\zh\Texture\，包含 DiaryPages.png（日间）、DiaryPages_Night.png（夜间）、Basement_Corkboard.png（地下室软木板）。
-- 日志：BepInEx\LogOutput.log，可查 NimaChineseSearch v2.4.0 loaded、NimaChineseSearch F8 hotkey listener active.、F8 状态及加载错误。
+- 日志：BepInEx\LogOutput.log，可查 NimaChineseSearch v2.5.0 loaded、NimaChineseSearch F8 hotkey listener active.、F8 状态及加载错误。
 - 若旧版 v2.1 仍显示署名前的缺字方框，请同时更新发行包中的 DLL 与翻译配置；仅核对版本号不足以区分前缀修复。
 
 【日记图重建】
@@ -93,6 +103,8 @@ python .\tools\generate_diary_png.py --base 'C:\audit\ja_BlankDiary.png' --scraw
 【制作与致谢】
 原版汉化 / 统筹 / 校对：Azure (Boolean137)
 原仓库：https://github.com/Boolean137/Am-I-Nima-CHS
+感谢 Azure 在 v1.1 中提供的前置翻译、手写字体接入思路与 Word History 修复，v2.5 已在本插件中融合。
+手写字体：杨任东竹石体（杨任东 / 任东视觉），字体内嵌许可为“授权全社会免费商用”。
 汉化补充 / v2.0+ 完善、插件重构与贴图重绘：Cec1c
 本仓库：https://github.com/Cec1c/Am-I-Nima-CHS
 技术顾问与流程指导：Google Gemini

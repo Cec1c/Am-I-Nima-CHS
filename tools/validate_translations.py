@@ -97,6 +97,8 @@ def main():
                 errors.append(f"Empty key/value: {where}")
             if en in entries and zh != entries[en]:
                 errors.append(f"Conflicting key: {where} and {locations[en]}: {en!r}")
+            if en in entries and path.name == "07_Upstream_v11_Dynamic_and_Variants.txt":
+                errors.append(f"Duplicate upstream delta key: {where} and {locations[en]}: {en!r}")
             entries[en], locations[en] = zh, where
             if en.startswith(('r:"', 'sr:"')):
                 re.compile(en.split('"', 1)[1][:-1])
@@ -105,9 +107,12 @@ def main():
             if not same_tags:
                 errors.append(f"Source/translation tag sequence differs: {where}")
             if unbalanced(en):
-                # Without the external manifest, trust only matching source tags in the dedicated file.
-                if args.richtext is None and path.name == "06_RichText_Dialogue.txt" and same_tags and en not in exceptions:
-                    exceptions[en] = f"{where} (matching native source tags; --richtext omitted)"
+                # The upstream delta retains native effect sequences; 06 can use its external manifest.
+                native_file = path.name == "07_Upstream_v11_Dynamic_and_Variants.txt" or (
+                    args.richtext is None and path.name == "06_RichText_Dialogue.txt"
+                )
+                if native_file and same_tags and en not in exceptions:
+                    exceptions[en] = f"{where} (matching native source tags)"
                     richtext_open += 1
                 if en not in exceptions:
                     errors.append(f"Unlisted native open tags: {where}: {en!r}")

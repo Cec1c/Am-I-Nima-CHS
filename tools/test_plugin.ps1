@@ -7,17 +7,136 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
-foreach ($name in @('UnityEngine.CoreModule.dll', 'UnityEngine.dll', 'UnityEngine.UIModule.dll', 'UnityEngine.UI.dll', 'Unity.TextMeshPro.dll', 'Unity.Localization.dll', 'Assembly-CSharp.dll')) {
+foreach ($name in @('UnityEngine.CoreModule.dll', 'UnityEngine.dll', 'UnityEngine.UIModule.dll', 'UnityEngine.UI.dll', 'UnityEngine.TextRenderingModule.dll', 'UnityEngine.TextCoreFontEngineModule.dll', 'Unity.TextMeshPro.dll', 'Unity.Localization.dll', 'Assembly-CSharp.dll')) {
     [Reflection.Assembly]::LoadFrom((Join-Path $ManagedDir $name)) | Out-Null
 }
 foreach ($name in @('0Harmony.dll', 'BepInEx.dll')) {
     [Reflection.Assembly]::LoadFrom((Join-Path $InstalledDir "BepInEx\core\$name")) | Out-Null
 }
 $assembly = [Reflection.Assembly]::LoadFrom((Join-Path $InstalledDir 'BepInEx\plugins\NimaChineseSearch.dll'))
-if ($assembly.GetName().Version -ne [version]'2.4.0.0') { throw 'Expected plugin assembly version 2.4.0.0.' }
+if ($assembly.GetName().Version -ne [version]'2.5.0.0') { throw 'Expected plugin assembly version 2.5.0.0.' }
 $plugin = $assembly.GetType('NimaChineseSearch.NimaChineseSearchPlugin', $true)
 $static = [Reflection.BindingFlags]'Static,NonPublic'
 $instance = [Reflection.BindingFlags]'Instance,NonPublic'
+$identity = $plugin.GetCustomAttributes([BepInEx.BepInPlugin], $false)[0]
+if ($identity.GUID -cne 'com.nima.chinesesearch' -or $identity.Version -ne [version]'2.5.0') { throw 'Plugin identity changed.' }
+$loader = $plugin.GetMethod('LoadTranslationFile', $static)
+$translate = $plugin.GetMethod('TranslateDialogue', $static)
+$exact = $plugin.GetField('_exactTrans', $static).GetValue($null)
+$norm = $plugin.GetField('_normTrans', $static).GetValue($null)
+$clean = $plugin.GetField('_cleanTrans', $static).GetValue($null)
+$display = $plugin.GetField('_displayZhByKey', $static).GetValue($null)
+$terms = $plugin.GetField('_termsByKey', $static).GetValue($null)
+$fixture = [IO.Path]::GetTempFileName()
+$longKey = 'A deliberately long dialogue fixture with more than sixty characters to verify full-length indexing.'
+try {
+    [IO.File]::WriteAllLines($fixture, [string[]]@(
+        'Fixture search card=测试词卡',
+        ($longKey + '=长句翻译'),
+        'Line one\nLine two=第一行\n第二行',
+        '"Punctuation" isn''t hard.=“标点”并不难。',
+        'Plain fallback=纯文本回退',
+        '<i>Tagged fallback</i>=<i>标签回退</i>',
+        '<shake>Test effect!=<shake>测试特效！',
+        '<speed%3D0.5>Slow text<speed%3D1>=<speed%3D0.5>慢速文字<speed%3D1>'
+    ), [Text.UTF8Encoding]::new($false))
+    $loader.Invoke($null, [object[]]@($fixture, $false)) | Out-Null
+    if ($exact.Count -ne 0 -or $norm.Count -ne 0 -or $clean.Count -ne 0 -or $display.Count -ne 0) {
+        throw 'Search-only dictionaries populated dialogue/display translations.'
+    }
+    if (!$terms.ContainsKey('FIXTURE SEARCH CARD') -or $terms.ContainsKey($longKey.ToUpperInvariant())) {
+        throw 'Search-only length boundary changed.'
+    }
+    if ($translate.Invoke($null, [object[]]@('Fixture search card')) -cne 'Fixture search card') {
+        throw 'Search-only mode translated dialogue.'
+    }
+    $loader.Invoke($null, [object[]]@($fixture, $true)) | Out-Null
+    if ($terms.ContainsKey($longKey.ToUpperInvariant()) -or $display.ContainsKey($longKey)) {
+        throw 'Long dialogue entered the short card indexes.'
+    }
+    $dialogueCases = @(
+        @('Fixture search card', '测试词卡'),
+        @($longKey, '长句翻译'),
+        @("Line one`nLine two", "第一行`n第二行"),
+        @("Line one`r`nLine two", "第一行`n第二行"),
+        @(('“Punctuation” isn' + [char]0x2019 + 't hard.'), '“标点”并不难。'),
+        @(('“Punctuation”' + [char]0x00a0 + 'isn' + [char]0x2019 + 't hard.'), '“标点”并不难。'),
+        @('  "Punctuation" isn''t hard.  ', '“标点”并不难。'),
+        @('<b>Plain fallback</b>', '纯文本回退'),
+        @('Tagged fallback', '<i>标签回退</i>'),
+        @('<shake>Test effect!', '<shake>测试特效！'),
+        @('<speed=0.5>Slow text<speed=1>', '<speed=0.5>慢速文字<speed=1>'),
+        @('  Unmatched <wave>text  ', '  Unmatched <wave>text  '),
+        @('', ''),
+        @($null, $null)
+    )
+    foreach ($case in $dialogueCases) {
+        if ($translate.Invoke($null, [object[]]@($case[0])) -cne $case[1]) { throw "Dialogue translation mismatch: $($case[0])" }
+    }
+    foreach ($name in @('SetStoryTextPrefix', 'CreateContentViewPrefix', 'SplitDirtyPostfix', 'CreateChoicePrefix')) {
+        $call = [object[]]@('<shake>Test effect!')
+        $plugin.GetMethod($name, $static).Invoke($null, $call) | Out-Null
+        if ($call[0] -cne '<shake>测试特效！') { throw "Dialogue hook mismatch: $name" }
+    }
+}
+finally { Remove-Item -LiteralPath $fixture -Force }
+
+# Load all seven installed dictionaries through the same file reader used at startup.
+$textDir = Join-Path $InstalledDir 'BepInEx\Translation\zh\Text'
+$dictionaries = @(Get-ChildItem -LiteralPath $textDir -Filter '*.txt' -File | Sort-Object Name)
+if ($dictionaries.Count -ne 7) { throw 'Expected 7 installed dictionaries.' }
+foreach ($dictionary in $dictionaries) { $loader.Invoke($null, [object[]]@($dictionary.FullName, $true)) | Out-Null }
+$deltaCount = 0
+foreach ($line in [IO.File]::ReadAllLines((Join-Path $textDir '07_Upstream_v11_Dynamic_and_Variants.txt'))) {
+    if (!$line.Trim() -or $line.StartsWith('#') -or $line.StartsWith(';')) { continue }
+    $entry = $line -split '=', 2
+    $en = $entry[0].Replace('%3D', '=').Replace('\r', "`r").Replace('\n', "`n").Trim()
+    $zh = $entry[1].Replace('%3D', '=').Replace('\r', "`r").Replace('\n', "`n").Trim()
+    if ($translate.Invoke($null, [object[]]@($en)) -cne $zh) { throw "Installed upstream dialogue mismatch: $en" }
+    $deltaCount++
+}
+if ($deltaCount -ne 479) { throw 'Expected 479 upstream dialogue additions.' }
+
+# Managed identity fixtures avoid native font creation/rasterization.
+function New-FontIdentity([int]$id) {
+    $font = [Runtime.Serialization.FormatterServices]::GetUninitializedObject([UnityEngine.Font])
+    [UnityEngine.Object].GetField('m_CachedPtr', $instance).SetValue($font, [IntPtr]$id)
+    return $font
+}
+$marker = New-FontIdentity 101
+$cjk = New-FontIdentity 102
+$unrelated = New-FontIdentity 103
+$markerField = $plugin.GetField('_handwritingMarker', $static)
+$cjkField = $plugin.GetField('_cjkMarker', $static)
+$ttfField = $plugin.GetField('_handwritingPath', $static)
+$cjkPathField = $plugin.GetField('_cjkFontPath', $static)
+$redirect = $plugin.GetMethod('GetRedirectFontPath', $static)
+$markerField.SetValue($null, $marker)
+$cjkField.SetValue($null, $cjk)
+$ttfField.SetValue($null, 'C:/fixtures/handwriting.ttf')
+$cjkPathField.SetValue($null, 'C:/fixtures/msyh.ttc')
+foreach ($case in @(@($null, $null), @($marker, 'C:/fixtures/handwriting.ttf'), @($cjk, 'C:/fixtures/msyh.ttc'), @($unrelated, $null))) {
+    if ($redirect.Invoke($null, [object[]]@($case[0])) -cne $case[1]) { throw 'Font path isolation failed.' }
+}
+$cjkPathField.SetValue($null, $null)
+if ($null -ne $redirect.Invoke($null, [object[]]@($cjk))) { throw 'Cleared CJK path still redirected.' }
+if ($redirect.Invoke($null, [object[]]@($marker)) -cne 'C:/fixtures/handwriting.ttf') { throw 'CJK cleanup affected handwriting.' }
+$cjkPathField.SetValue($null, 'C:/fixtures/msyh.ttc')
+$ttfField.SetValue($null, $null)
+if ($null -ne $redirect.Invoke($null, [object[]]@($marker))) { throw 'Cleared handwriting path still redirected.' }
+if ($redirect.Invoke($null, [object[]]@($cjk)) -cne 'C:/fixtures/msyh.ttc') { throw 'Handwriting cleanup affected CJK.' }
+foreach ($number in 1..3) {
+    foreach ($font in @($null, $unrelated, $marker)) {
+        $call = [object[]]@($font)
+        if ($number -ge 2) { $call += 90 }
+        if ($number -eq 3) { $call += 0 }
+        $call += [UnityEngine.TextCore.LowLevel.FontEngineError]1
+        if ($plugin.GetMethod(('LoadFontFace' + $number + 'Prefix'), $static).Invoke($null, $call) -ne $true -or [int]$call[-1] -ne 1) {
+            throw 'Font passthrough changed result.'
+        }
+    }
+}
+foreach ($field in @($markerField, $cjkField, $ttfField, $cjkPathField)) { $field.SetValue($null, $null) }
 $add = $plugin.GetMethod('AddTerm', $static)
 foreach ($term in @(@('MARINE BIOLOGIST', '海洋生物学家'), @('TOMATO BOY', '番茄男孩'), @('SELF-LOATHE', '自我厌恶'))) {
     $add.Invoke($null, $term) | Out-Null
@@ -72,6 +191,7 @@ $prefix = $plugin.GetMethod('FilterPrefix', $static)
 $postfix = $plugin.GetMethod('FilterPostfix', $static)
 $categories = @{
     '身体与健康' = 'Body & Health'; '生死' = 'Life & Death'; '心理' = 'Mental';
+    '肉体与健康' = 'Body & Health'; '生与死' = 'Life & Death'; '预兆' = 'Prophetic';
     '地点' = 'Locations'; '自然' = 'Nature'; '物品' = 'Objects';
     '人际关系' = 'Relationships'; '预言' = 'Prophetic'; '番茄男孩' = 'Tomato Boy'; '收藏' = 'Favourite'
 }
@@ -109,13 +229,27 @@ $targets = @(
     @([DiaryController], 'FadeIn', [type[]]@()),
     @([CreditsController], 'Awake', [type[]]@()),
     @([GameVersionText], 'Awake', [type[]]@()),
-    @([RoomSection], 'EnterRoomSection', [type[]]@())
+    @([RoomSection], 'EnterRoomSection', [type[]]@()),
+    @([UnityEngine.TextCore.LowLevel.FontEngine], 'LoadFontFace', [type[]]@([UnityEngine.Font])),
+    @([UnityEngine.TextCore.LowLevel.FontEngine], 'LoadFontFace', [type[]]@([UnityEngine.Font], [int])),
+    @([UnityEngine.TextCore.LowLevel.FontEngine], 'LoadFontFace', [type[]]@([UnityEngine.Font], [int], [int])),
+    @([StoryText], 'setStoryText', [type[]]@([string])),
+    @([BasicInkExample], 'CreateContentView', [type[]]@([string], [string])),
+    @([BasicInkExample], 'SplitDirtyMessage', [type[]]@([string], [string].MakeByRefType(), [string].MakeByRefType())),
+    @([BasicInkExample], 'CreateChoiceView', [type[]]@([string], [bool])),
+    @([LocalizedFontSwapper], 'OnFontAssetChanged', [type[]]@([TMPro.TMP_FontAsset]))
 )
 foreach ($target in $targets) {
     $method = $target[0].GetMethod($target[1], [Reflection.BindingFlags]'Public,NonPublic,Static,Instance', $null, $target[2], $null)
     if ($null -eq $method) {
         throw "Harmony target missing: $($target[0].Name).$($target[1])"
     }
+}
+# Harmony injects the private thought prefab field by name; it is not a public game API.
+$thoughtField = [BasicInkExample].GetField('textThought', $instance)
+$thoughtParameter = $plugin.GetMethod('CreateContentViewPostfix', $static).GetParameters()[0]
+if ($null -eq $thoughtField -or $thoughtField.FieldType -ne $thoughtParameter.ParameterType -or $thoughtParameter.Name -cne '___textThought') {
+    throw 'Thought font Harmony field binding mismatch.'
 }
 $textureFile = $plugin.GetMethod('CustomTextureFile', $static)
 $textureCases = @(
@@ -196,4 +330,5 @@ foreach ($case in $toastCases) {
     $message = $toastMessage.Invoke($null, [object[]]@($case[0], $case[1]))
     if ($message -cne $case[2]) { throw "Toast message mismatch: bilingual=$($case[0]), Chinese=$($case[1])" }
 }
-Write-Host 'PASS: plugin 2.4.0.0; 21 search cases; 43 category cases (plain / U+180E / U+200B / mixed); 19 texture-name cases; 9 real target signatures (reflection); 4 static credits placement cases; single persistent hotkey host; 4 toast messages.'
+Write-Host 'PASS: plugin 2.5.0.0; 21 search cases; 55 category cases (13 aliases / plain / U+180E / U+200B / mixed); 19 texture-name cases; 17 real target signatures (reflection); 4 static credits placement cases; single persistent hotkey host; 4 toast messages.'
+Write-Host 'PASS: search-only mode and long dialogue index isolation; 14 dialogue cases; 4 dialogue hooks; 479 installed upstream additions; 8 font path isolation cases; 9 FontEngine passthrough cases.'

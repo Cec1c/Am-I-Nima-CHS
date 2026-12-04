@@ -19,17 +19,21 @@ if (!(Test-Path -LiteralPath (Join-Path $ManagedDir 'Assembly-CSharp.dll'))) {
 $bepRoot = Join-Path $GameDir 'BepInEx'
 $coreDll = Join-Path $bepRoot 'core\BepInEx.dll'
 $pluginDll = Join-Path $bepRoot 'plugins\NimaChineseSearch.dll'
+$handwritingName = 'YangRenDongZhuShiTi-2.ttf'
+$handwritingSource = Join-Path $repoRoot ('fonts\' + $handwritingName)
+$handwritingTarget = Join-Path $bepRoot ('plugins\' + $handwritingName)
+if (!(Test-Path -LiteralPath $handwritingSource)) { throw "Handwriting font not found: $handwritingSource" }
 $textureSource = Join-Path $repoRoot 'zh\Texture'
 foreach ($name in @('DiaryPages.png', 'DiaryPages_Night.png', 'Basement_Corkboard.png')) {
     if (!(Test-Path -LiteralPath (Join-Path $textureSource $name))) { throw "Chinese texture not found: $name" }
 }
 $sourceTextureFiles = @(Get-ChildItem -LiteralPath $textureSource -Filter '*.png' -File | Sort-Object Name)
 
-# SkipCompile is for an already-built v2.4 plugin, never an older DLL.
+# SkipCompile is for an already-built v2.5 plugin, never an older DLL.
 if ($SkipCompile) {
-    if (!(Test-Path -LiteralPath $pluginDll)) { throw 'SkipCompile requires an installed v2.4 NimaChineseSearch.dll.' }
-    if ([Reflection.AssemblyName]::GetAssemblyName($pluginDll).Version -ne [version]'2.4.0.0') {
-        throw 'SkipCompile requires NimaChineseSearch assembly version 2.4.0.0.'
+    if (!(Test-Path -LiteralPath $pluginDll)) { throw 'SkipCompile requires an installed v2.5 NimaChineseSearch.dll.' }
+    if ([Reflection.AssemblyName]::GetAssemblyName($pluginDll).Version -ne [version]'2.5.0.0') {
+        throw 'SkipCompile requires NimaChineseSearch assembly version 2.5.0.0.'
     }
 }
 
@@ -88,9 +92,10 @@ if (!$SkipCompile) {
     if ($compilers.Count -eq 0) { throw 'No stable .NET SDK Roslyn csc.dll found. Install a .NET SDK.' }
     $csc = ($compilers | Sort-Object Version -Descending | Select-Object -First 1).Path
     $referenceNames = @(
-        'mscorlib.dll', 'netstandard.dll', 'System.dll', 'System.Core.dll',
+        'mscorlib.dll', 'netstandard.dll', 'System.dll',
         'Assembly-CSharp.dll', 'UnityEngine.dll', 'UnityEngine.CoreModule.dll',
         'UnityEngine.InputLegacyModule.dll', 'UnityEngine.ImageConversionModule.dll',
+        'UnityEngine.TextRenderingModule.dll', 'UnityEngine.TextCoreFontEngineModule.dll',
         'UnityEngine.UIModule.dll', 'UnityEngine.UI.dll', 'Unity.TextMeshPro.dll', 'Unity.Localization.dll'
     )
     $references = @($coreDll, (Join-Path $bepRoot 'core\0Harmony.dll'))
@@ -122,9 +127,11 @@ $sourceTextFiles = @(Get-ChildItem -LiteralPath (Join-Path $repoRoot 'zh\Text') 
 foreach ($file in $sourceTextFiles) { Copy-Item -LiteralPath $file.FullName -Destination (Join-Path $textTarget $file.Name) -Force }
 foreach ($file in $sourceTextureFiles) { Copy-Item -LiteralPath $file.FullName -Destination (Join-Path $textureTarget $file.Name) -Force }
 Copy-Item -LiteralPath (Join-Path $repoRoot 'config\AutoTranslatorConfig.ini') -Destination (Join-Path $configTarget 'AutoTranslatorConfig.ini') -Force
+Copy-Item -LiteralPath $handwritingSource -Destination $handwritingTarget -Force
 
 # Independent readback: every installed data file must match the source bytes.
 $copies = @(
+    @{ Source = $handwritingSource; Target = $handwritingTarget },
     @{ Source = (Join-Path $repoRoot 'config\AutoTranslatorConfig.ini'); Target = (Join-Path $configTarget 'AutoTranslatorConfig.ini') }
 )
 foreach ($file in $sourceTextFiles) { $copies += @{ Source = $file.FullName; Target = (Join-Path $textTarget $file.Name) } }
@@ -138,7 +145,7 @@ $installedConfig = Get-Content -LiteralPath (Join-Path $configTarget 'AutoTransl
 foreach ($setting in @('MaxCharactersPerTranslation=2500', 'EnableTextureTranslation=False', 'EnableTextureScanOnSceneLoad=False', 'IgnoreTextStartingWith=\u180e;\u200b;', 'FallbackFontTextMeshPro=arialuni_sdf_u2022')) {
     if (!$installedConfig.Contains($setting)) { throw "Installed config missing: $setting" }
 }
-if ([Reflection.AssemblyName]::GetAssemblyName($pluginDll).Version -ne [version]'2.4.0.0') { throw 'Installed plugin version mismatch.' }
+if ([Reflection.AssemblyName]::GetAssemblyName($pluginDll).Version -ne [version]'2.5.0.0') { throw 'Installed plugin version mismatch.' }
 Write-Host "Install PASS: $GameDir"
-Write-Host "Plugin: 2.4.0.0; dictionaries: $($sourceTextFiles.Count); custom textures: $($sourceTextureFiles.Count) (day/night diary + corkboard); SHA256 readback: PASS."
+Write-Host "Plugin: 2.5.0.0; dictionaries: $($sourceTextFiles.Count); custom textures: $($sourceTextureFiles.Count); handwriting font: $handwritingName; SHA256 readback: PASS."
 Write-Host 'Start the game in English. F8 switches bilingual cards / original artwork; Alt+T toggles XUnity text.'

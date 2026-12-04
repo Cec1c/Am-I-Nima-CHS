@@ -471,3 +471,13 @@ Marine Biology=海洋生物学
 Cage Boy=牢笼男孩
 Human Boy=人类男孩
 Veggie Medley=杂蔬串烧
+
+# v2.5: upstream v1.1 hidden cards and spelling variants
+Denial=否认
+Heat=高温
+Imprisonment=囚禁
+Injustice=不公
+METEMPSYCHOSIS=灵魂轮回
+Relinguishment=舍弃
+Stress=压力
+Tyranny=暴政

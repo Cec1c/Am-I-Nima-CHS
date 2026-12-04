@@ -3,29 +3,46 @@ using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
 using System.Text;
+using System.Text.RegularExpressions;
 using BepInEx;
 using BepInEx.Logging;
 using HarmonyLib;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Localization.Components;
+using UnityEngine.SceneManagement;
+using UnityEngine.TextCore;
+using UnityEngine.TextCore.LowLevel;
 using UnityEngine.UI;
 
-[assembly: AssemblyVersion("2.4.0.0")]
-[assembly: AssemblyFileVersion("2.4.0.0")]
+[assembly: AssemblyVersion("2.5.0.0")]
+[assembly: AssemblyFileVersion("2.5.0.0")]
 
 namespace NimaChineseSearch
 {
-    [BepInPlugin("com.nima.chinesesearch", "Nima Chinese Search", "2.4.0")]
+    [BepInPlugin("com.nima.chinesesearch", "Nima Chinese Search", "2.5.0")]
     public class NimaChineseSearchPlugin : BaseUnityPlugin
     {
         private const string IgnorePrefix = "\u200b";
         private static readonly Dictionary<string, List<string>> _termsByKey = new Dictionary<string, List<string>>();
         private static readonly Dictionary<string, string> _displayZhByKey = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        private static readonly Dictionary<string, string> _exactTrans = new Dictionary<string, string>();
+        private static readonly Dictionary<string, string> _normTrans = new Dictionary<string, string>();
+        private static readonly Dictionary<string, string> _cleanTrans = new Dictionary<string, string>();
+        private static readonly Regex _tagRegex = new Regex("<[^>]+>");
+        private static Font _handwritingMarker;
+        private static Font _cjkMarker;
+        private static string _handwritingPath;
+        private static string _cjkFontPath;
+        private static TMP_FontAsset _handwritingFont;
+        private static TMP_FontAsset _cjkFallbackFont;
+        private static bool _inspectedThoughtFont;
+        private static bool _loggedCjkFallback;
         private static readonly char[] _spaceSplit = new char[] { ' ', '\t', '\u3000' };
         private static readonly Dictionary<string, string> _categoryByZh = new Dictionary<string, string>
         {
             { "身体与健康", "Body & Health" }, { "生死", "Life & Death" },
+            { "肉体与健康", "Body & Health" }, { "生与死", "Life & Death" }, { "预兆", "Prophetic" },
             { "心理", "Mental" }, { "地点", "Locations" }, { "自然", "Nature" },
             { "物品", "Objects" }, { "人际关系", "Relationships" },
             { "预言", "Prophetic" }, { "番茄男孩", "Tomato Boy" }, { "收藏", "Favourite" }
@@ -52,6 +69,14 @@ namespace NimaChineseSearch
             try
             {
                 _harmony = new Harmony("com.nima.chinesesearch");
+                Patch(typeof(FontEngine), "LoadFontFace", new Type[] { typeof(Font) }, "LoadFontFace1Prefix", null);
+                Patch(typeof(FontEngine), "LoadFontFace", new Type[] { typeof(Font), typeof(int) }, "LoadFontFace2Prefix", null);
+                Patch(typeof(FontEngine), "LoadFontFace", new Type[] { typeof(Font), typeof(int), typeof(int) }, "LoadFontFace3Prefix", null);
+                Patch(typeof(StoryText), "setStoryText", new Type[] { typeof(string) }, "SetStoryTextPrefix", null);
+                Patch(typeof(BasicInkExample), "CreateContentView", new Type[] { typeof(string), typeof(string) }, "CreateContentViewPrefix", "CreateContentViewPostfix");
+                Patch(typeof(BasicInkExample), "SplitDirtyMessage", new Type[] { typeof(string), typeof(string).MakeByRefType(), typeof(string).MakeByRefType() }, null, "SplitDirtyPostfix");
+                Patch(typeof(BasicInkExample), "CreateChoiceView", new Type[] { typeof(string), typeof(bool) }, "CreateChoicePrefix", null);
+                Patch(typeof(LocalizedFontSwapper), "OnFontAssetChanged", new Type[] { typeof(TMP_FontAsset) }, null, "OnFontSwappedPostfix");
                 Patch(typeof(ConceptSearchTermsManager), "IsMatch", new Type[] { typeof(string), typeof(string) }, null, "IsMatchPostfix");
                 Patch(typeof(WordBank), "ddfilter", new Type[] { typeof(int) }, "FilterPrefix", "FilterPostfix");
                 Patch(typeof(Concept), "SetText", Type.EmptyTypes, null, "ConceptTextPostfix");
@@ -62,6 +87,11 @@ namespace NimaChineseSearch
                 Patch(typeof(RoomSection), "EnterRoomSection", Type.EmptyTypes, null, "RoomSectionPostfix");
                 Patch(typeof(CreditsController), "Awake", Type.EmptyTypes, null, "CreditsPostfix");
                 Patch(typeof(GameVersionText), "Awake", Type.EmptyTypes, null, "VersionPostfix");
+                InitHandwritingFont();
+                InitDynamicCjkFallbackFont();
+                SceneManager.sceneLoaded += OnSceneLoaded;
+                AttachHandwritingFallbackToTargetFonts();
+                AttachDynamicCjkFallback();
                 if (_hotkeyHost == null)
                 {
                     GameObject host = new GameObject("___NimaChineseSearchHost");
@@ -69,7 +99,7 @@ namespace NimaChineseSearch
                     UnityEngine.Object.DontDestroyOnLoad(host);
                     _hotkeyHost = host.AddComponent<HotkeyRunner>();
                 }
-                Logger.LogInfo("NimaChineseSearch v2.4.0 loaded. Search keys: " + _termsByKey.Count + "; Chinese labels: " + _displayZhByKey.Count + ". F8: bilingual cards / original artwork.");
+                Logger.LogInfo("NimaChineseSearch v2.5.0 loaded. Search keys: " + _termsByKey.Count + "; Chinese labels: " + _displayZhByKey.Count + "; dialogue entries: " + _exactTrans.Count + ". F8: bilingual cards / original artwork.");
             }
             catch (Exception ex)
             {
@@ -88,6 +118,295 @@ namespace NimaChineseSearch
             _harmony.Patch(target,
                 prefix == null ? null : new HarmonyMethod(typeof(NimaChineseSearchPlugin), prefix),
                 postfix == null ? null : new HarmonyMethod(typeof(NimaChineseSearchPlugin), postfix));
+        }
+
+        private static void InitDynamicCjkFallbackFont()
+        {
+            string fontDirectory = Environment.GetFolderPath(Environment.SpecialFolder.Fonts);
+            string[] installed = Font.GetOSInstalledFontNames();
+            string baseFontName = "Arial";
+            if (installed != null && installed.Length > 0 && !Array.Exists(installed,
+                name => string.Equals(name, baseFontName, StringComparison.OrdinalIgnoreCase)))
+                baseFontName = installed[0];
+            string[] preferred = { "msyh.ttc", "Deng.ttf", "simhei.ttf", "simsun.ttc" };
+            foreach (string fileName in preferred)
+            {
+                string fontPath = Path.Combine(fontDirectory, fileName);
+                if (string.IsNullOrEmpty(fontDirectory) || !File.Exists(fontPath)) continue;
+                Font osFont = null;
+                TMP_FontAsset fa = null;
+                bool accepted = false;
+                try
+                {
+                    // Route the distinct marker before TMP first asks FontEngine to load its face.
+                    osFont = Font.CreateDynamicFontFromOSFont(baseFontName, 34);
+                    if (osFont == null) continue;
+                    _cjkMarker = osFont;
+                    _cjkFontPath = fontPath;
+                    fa = TMP_FontAsset.CreateFontAsset(_cjkMarker, 90, 9, GlyphRenderMode.SDFAA,
+                        2048, 2048, AtlasPopulationMode.Dynamic, true);
+                    if (fa == null) continue;
+                    fa.isMultiAtlasTexturesEnabled = true;
+                    FaceInfo faceInfo = fa.faceInfo;
+                    faceInfo.scale = 0.85f;
+                    fa.faceInfo = faceInfo;
+                    string missing;
+                    bool ok = fa.TryAddCharacters("中文存档设置新", out missing);
+                    if (!ok || !string.IsNullOrEmpty(missing)) continue;
+                    _cjkMarker.hideFlags = HideFlags.DontUnloadUnusedAsset;
+                    UnityEngine.Object.DontDestroyOnLoad(_cjkMarker);
+                    fa.name = "NimaDynamicCJK_SDF";
+                    fa.hideFlags = HideFlags.DontUnloadUnusedAsset;
+                    UnityEngine.Object.DontDestroyOnLoad(fa);
+                    _cjkFallbackFont = fa;
+                    accepted = true;
+                    _log.LogInfo("Dynamic CJK fallback SDF created: " + fileName + " (family=" + fa.faceInfo.familyName + ")");
+                    return;
+                }
+                catch (Exception ex)
+                {
+                    _log.LogWarning("Dynamic CJK font unavailable: " + fileName + " | " + ex.Message);
+                }
+                finally
+                {
+                    if (!accepted)
+                    {
+                        _cjkMarker = null;
+                        _cjkFontPath = null;
+                        if (fa != null) UnityEngine.Object.Destroy(fa);
+                        if (osFont != null) UnityEngine.Object.Destroy(osFont);
+                    }
+                }
+            }
+            _log.LogInfo("No usable system CJK font; keeping the existing arialuni_sdf_u2022 fallback.");
+        }
+
+        private static void AttachDynamicCjkFallback()
+        {
+            if (_cjkFallbackFont == null) return;
+            Material material = _cjkFallbackFont.material;
+            if (material != null && material.shader == null)
+            {
+                TMP_FontAsset source = TMP_Settings.defaultFontAsset;
+                if (source != null && source.material != null && source.material.shader != null)
+                    material.shader = source.material.shader;
+                else
+                {
+                    foreach (TMP_FontAsset font in Resources.FindObjectsOfTypeAll<TMP_FontAsset>())
+                    {
+                        if (font != null && font.material != null && font.material.shader != null)
+                        {
+                            material.shader = font.material.shader;
+                            break;
+                        }
+                    }
+                }
+            }
+            List<TMP_FontAsset> fallbacks = TMP_Settings.fallbackFontAssets;
+            if (fallbacks == null) return;
+            if (fallbacks.IndexOf(_cjkFallbackFont) != 0)
+            {
+                fallbacks.Remove(_cjkFallbackFont);
+                fallbacks.Insert(0, _cjkFallbackFont);
+            }
+            if (!_loggedCjkFallback)
+            {
+                _log.LogInfo("Attached dynamic CJK fallback to TMP_Settings.fallbackFontAssets[0]");
+                _loggedCjkFallback = true;
+            }
+        }
+
+        private static string GetRedirectFontPath(Font font)
+        {
+            if (font == null) return null;
+            if (font == _handwritingMarker) return _handwritingPath;
+            if (font == _cjkMarker) return _cjkFontPath;
+            return null;
+        }
+
+        private static bool LoadFontFace1Prefix(Font __0, ref FontEngineError __result)
+        {
+            string path = GetRedirectFontPath(__0);
+            if (!string.IsNullOrEmpty(path))
+            {
+                __result = FontEngine.LoadFontFace(path);
+                return false;
+            }
+            return true;
+        }
+
+        private static bool LoadFontFace2Prefix(Font __0, int __1, ref FontEngineError __result)
+        {
+            string path = GetRedirectFontPath(__0);
+            if (!string.IsNullOrEmpty(path))
+            {
+                __result = FontEngine.LoadFontFace(path, __1);
+                return false;
+            }
+            return true;
+        }
+
+        private static bool LoadFontFace3Prefix(Font __0, int __1, int __2, ref FontEngineError __result)
+        {
+            string path = GetRedirectFontPath(__0);
+            if (!string.IsNullOrEmpty(path))
+            {
+                __result = FontEngine.LoadFontFace(path, __1, __2);
+                return false;
+            }
+            return true;
+        }
+
+        private static string NormalizePunct(string s)
+        {
+            if (string.IsNullOrEmpty(s)) return "";
+            return s.Replace("\r\n", "\n")
+                    .Replace('\u2019', '\'')
+                    .Replace('\u2018', '\'')
+                    .Replace('\u201c', '"')
+                    .Replace('\u201d', '"')
+                    .Replace('\u00a0', ' ')
+                    .Trim();
+        }
+
+        private static string TranslateDialogue(string input)
+        {
+            if (string.IsNullOrEmpty(input)) return input;
+            string trimmed = input.Replace("\r\n", "\n").Trim();
+            if (trimmed.Length == 0) return input;
+
+            string result;
+            if (_exactTrans.TryGetValue(trimmed, out result)) return result;
+
+            string norm = NormalizePunct(trimmed);
+            if (_normTrans.TryGetValue(norm, out result)) return result;
+
+            string clean = _tagRegex.Replace(norm, "").Trim();
+            if (clean.Length > 0 && _normTrans.TryGetValue(clean, out result)) return result;
+            if (clean.Length > 0 && _cleanTrans.TryGetValue(clean, out result)) return result;
+
+            return input;
+        }
+
+        private static void InitHandwritingFont()
+        {
+            string path = Path.Combine(Paths.PluginPath, "YangRenDongZhuShiTi-2.ttf");
+            if (!File.Exists(path))
+            {
+                _log.LogWarning("Handwriting TTF not found at: " + path);
+                return;
+            }
+            TMP_FontAsset font = null;
+            bool accepted = false;
+            try
+            {
+                string[] installed = Font.GetOSInstalledFontNames();
+                string baseFontName = "Arial";
+                if (installed != null && installed.Length > 0 && !Array.Exists(installed,
+                    name => string.Equals(name, baseFontName, StringComparison.OrdinalIgnoreCase)))
+                    baseFontName = installed[0];
+                _handwritingMarker = Font.CreateDynamicFontFromOSFont(baseFontName, 36);
+                if (_handwritingMarker == null) return;
+                _handwritingPath = path;
+                font = TMP_FontAsset.CreateFontAsset(_handwritingMarker, 90, 9, GlyphRenderMode.SDFAA,
+                    2048, 2048, AtlasPopulationMode.Dynamic, true);
+                if (font == null) return;
+                font.isMultiAtlasTexturesEnabled = true;
+                string missing;
+                bool ok = font.TryAddCharacters("我你是谁妈妈记住千万别做自己", out missing);
+                if (!ok || !string.IsNullOrEmpty(missing))
+                {
+                    _log.LogWarning("Handwriting font is missing characters: " + missing);
+                    return;
+                }
+                _handwritingMarker.hideFlags = HideFlags.DontUnloadUnusedAsset;
+                UnityEngine.Object.DontDestroyOnLoad(_handwritingMarker);
+                font.name = "YangRenDongZhuShiTi_Dynamic_SDF";
+                font.hideFlags = HideFlags.DontUnloadUnusedAsset;
+                UnityEngine.Object.DontDestroyOnLoad(font);
+                _handwritingFont = font;
+                accepted = true;
+                _log.LogInfo("Handwriting SDF created! family=" + font.faceInfo.familyName
+                    + " | TryAdd ok=" + ok + ", missing='" + missing + "'");
+            }
+            catch (Exception ex)
+            {
+                _log.LogError("InitHandwritingFont failed: " + ex);
+            }
+            finally
+            {
+                if (!accepted)
+                {
+                    _handwritingPath = null;
+                    if (font != null) UnityEngine.Object.Destroy(font);
+                    if (_handwritingMarker != null) UnityEngine.Object.Destroy(_handwritingMarker);
+                    _handwritingMarker = null;
+                }
+            }
+        }
+
+        private static void EnsureAttachedToFont(TMP_FontAsset font)
+        {
+            if (_handwritingFont == null || font == null || font == _handwritingFont) return;
+            if (_handwritingFont.material != null && _handwritingFont.material.shader == null
+                && font.material != null && font.material.shader != null)
+                _handwritingFont.material.shader = font.material.shader;
+            if (font.fallbackFontAssetTable == null)
+                font.fallbackFontAssetTable = new List<TMP_FontAsset>();
+            if (font.fallbackFontAssetTable.IndexOf(_handwritingFont) != 0)
+            {
+                font.fallbackFontAssetTable.Remove(_handwritingFont);
+                font.fallbackFontAssetTable.Insert(0, _handwritingFont);
+            }
+        }
+
+        private static void AttachHandwritingFallbackToTargetFonts()
+        {
+            if (_handwritingFont == null) return;
+            foreach (TMP_FontAsset font in Resources.FindObjectsOfTypeAll<TMP_FontAsset>())
+                if (font != null && font.name != null
+                    && font.name.StartsWith("Nima SDF", StringComparison.OrdinalIgnoreCase))
+                    EnsureAttachedToFont(font);
+        }
+
+        private static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+        {
+            AttachHandwritingFallbackToTargetFonts();
+            AttachDynamicCjkFallback();
+        }
+
+        private static void OnFontSwappedPostfix()
+        {
+            AttachHandwritingFallbackToTargetFonts();
+            AttachDynamicCjkFallback();
+        }
+
+        private static void SetStoryTextPrefix(ref string __0)
+        {
+            __0 = TranslateDialogue(__0);
+        }
+
+        private static void CreateContentViewPrefix(ref string __1)
+        {
+            __1 = TranslateDialogue(__1);
+        }
+
+        private static void CreateContentViewPostfix(TextMeshProUGUI ___textThought)
+        {
+            if (_inspectedThoughtFont || ___textThought == null || ___textThought.font == null) return;
+            _inspectedThoughtFont = true;
+            EnsureAttachedToFont(___textThought.font);
+            AttachDynamicCjkFallback();
+        }
+
+        private static void SplitDirtyPostfix(ref string __2)
+        {
+            __2 = TranslateDialogue(__2);
+        }
+
+        private static void CreateChoicePrefix(ref string __0)
+        {
+            __0 = TranslateDialogue(__0);
         }
 
         private static void ToggleBilingualMode()
@@ -117,6 +436,8 @@ namespace NimaChineseSearch
             private void Start()
             {
                 _log.LogInfo("NimaChineseSearch F8 hotkey listener active.");
+                AttachHandwritingFallbackToTargetFonts();
+                AttachDynamicCjkFallback();
             }
 
             private void Update()
@@ -201,6 +522,10 @@ namespace NimaChineseSearch
 
         private static void ConceptTextPostfix(Concept __instance)
         {
+            LocalizeStringEvent locEvent;
+            if (__instance.TryGetComponent<LocalizeStringEvent>(out locEvent)
+                && Concept.keywordsLocalization != null && !string.IsNullOrEmpty(__instance.conceptText))
+                locEvent.enabled = Concept.keywordsLocalization.GetEntry(__instance.conceptText) != null;
             RefreshConcept(__instance);
         }
 
@@ -446,34 +771,47 @@ namespace NimaChineseSearch
 
                     for (int i = 0; i < files.Length; i++)
                     {
-                        string[] lines = File.ReadAllLines(files[i], Encoding.UTF8);
-                        for (int j = 0; j < lines.Length; j++)
-                        {
-                            string line = lines[j].Trim();
-                            if (line.Length == 0 || line[0] == '#' || line[0] == ';') continue;
-
-                            int eq = line.IndexOf('=');
-                            if (eq <= 0) continue;
-
-                            string orig = line.Substring(0, eq).Replace("%3D", "=").Trim();
-                            if (orig.StartsWith("r:\"") || orig.StartsWith("sr:\"")) continue;
-
-                            string trans = line.Substring(eq + 1).Replace("%3D", "=").Replace("\\n", " ").Trim();
-                            if (orig.Length == 0 || orig.Length > 60 || trans.Length == 0) continue;
-
-                            string keyUpper = orig.ToUpperInvariant();
-                            AddTerm(keyUpper, orig);
-                            AddTerm(keyUpper, trans);
-                            if (string.Equals(Path.GetFileName(langDirs[d]), "zh", StringComparison.OrdinalIgnoreCase)
-                                && (Path.GetFileName(files[i]) == "01_Elements.txt" || !_displayZhByKey.ContainsKey(orig)))
-                                _displayZhByKey[orig] = trans;
-                        }
+                        LoadTranslationFile(files[i],
+                            string.Equals(Path.GetFileName(langDirs[d]), "zh", StringComparison.OrdinalIgnoreCase));
                     }
                 }
             }
             catch (Exception ex)
             {
                 Logger.LogError("NimaChineseSearch LoadTranslations failed: " + ex);
+            }
+        }
+
+        private static void LoadTranslationFile(string path, bool isChinese)
+        {
+            foreach (string raw in File.ReadAllLines(path, Encoding.UTF8))
+            {
+                string line = raw.Trim();
+                if (line.Length == 0 || line[0] == '#' || line[0] == ';') continue;
+                int eq = line.IndexOf('=');
+                if (eq <= 0) continue;
+                string orig = line.Substring(0, eq).Replace("%3D", "=").Replace("\\r", "\r").Replace("\\n", "\n").Trim();
+                if (orig.StartsWith("r:\"") || orig.StartsWith("sr:\"")) continue;
+                string trans = line.Substring(eq + 1).Replace("%3D", "=").Replace("\\r", "\r").Replace("\\n", "\n").Trim();
+                if (orig.Length == 0 || trans.Length == 0) continue;
+
+                // Only zh supplies dialogue/display translations; other languages remain search-only.
+                if (isChinese)
+                {
+                    if (!_exactTrans.ContainsKey(orig)) _exactTrans.Add(orig, trans);
+                    string norm = NormalizePunct(orig);
+                    if (!_normTrans.ContainsKey(norm)) _normTrans.Add(norm, trans);
+                    string clean = _tagRegex.Replace(norm, "").Trim();
+                    if (clean.Length > 0 && !_cleanTrans.ContainsKey(clean)) _cleanTrans.Add(clean, trans);
+                }
+                if (orig.Length > 60) continue;
+                string searchOrig = orig.Replace("\n", " ");
+                string searchTrans = trans.Replace("\n", " ");
+                string keyUpper = searchOrig.ToUpperInvariant();
+                AddTerm(keyUpper, searchOrig);
+                AddTerm(keyUpper, searchTrans);
+                if (isChinese && (Path.GetFileName(path) == "01_Elements.txt" || !_displayZhByKey.ContainsKey(searchOrig)))
+                    _displayZhByKey[searchOrig] = searchTrans;
             }
         }
 
