@@ -36,7 +36,7 @@ namespace NimaChineseSearch
         private static string _cjkFontPath;
         private static TMP_FontAsset _handwritingFont;
         private static TMP_FontAsset _cjkFallbackFont;
-        private static bool _inspectedThoughtFont;
+        private static bool _sceneHandwritingSynced;
         private static bool _loggedCjkFallback;
         private static readonly char[] _spaceSplit = new char[] { ' ', '\t', '\u3000' };
         private static readonly Dictionary<string, string> _categoryByZh = new Dictionary<string, string>
@@ -73,10 +73,10 @@ namespace NimaChineseSearch
                 Patch(typeof(FontEngine), "LoadFontFace", new Type[] { typeof(Font), typeof(int) }, "LoadFontFace2Prefix", null);
                 Patch(typeof(FontEngine), "LoadFontFace", new Type[] { typeof(Font), typeof(int), typeof(int) }, "LoadFontFace3Prefix", null);
                 Patch(typeof(StoryText), "setStoryText", new Type[] { typeof(string) }, "SetStoryTextPrefix", null);
-                Patch(typeof(BasicInkExample), "CreateContentView", new Type[] { typeof(string), typeof(string) }, "CreateContentViewPrefix", "CreateContentViewPostfix");
+                Patch(typeof(BasicInkExample), "CreateContentView", new Type[] { typeof(string), typeof(string) }, "CreateContentViewPrefix", null);
                 Patch(typeof(BasicInkExample), "SplitDirtyMessage", new Type[] { typeof(string), typeof(string).MakeByRefType(), typeof(string).MakeByRefType() }, null, "SplitDirtyPostfix");
                 Patch(typeof(BasicInkExample), "CreateChoiceView", new Type[] { typeof(string), typeof(bool) }, "CreateChoicePrefix", null);
-                Patch(typeof(LocalizedFontSwapper), "OnFontAssetChanged", new Type[] { typeof(TMP_FontAsset) }, null, "OnFontSwappedPostfix");
+                Patch(typeof(LocalizedFontSwapper), "OnFontAssetChanged", new Type[] { typeof(TMP_FontAsset) }, "OnFontSwappedPrefix", null);
                 Patch(typeof(ConceptSearchTermsManager), "IsMatch", new Type[] { typeof(string), typeof(string) }, null, "IsMatchPostfix");
                 Patch(typeof(WordBank), "ddfilter", new Type[] { typeof(int) }, "FilterPrefix", "FilterPostfix");
                 Patch(typeof(Concept), "SetText", Type.EmptyTypes, null, "ConceptTextPostfix");
@@ -371,32 +371,37 @@ namespace NimaChineseSearch
 
         private static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
         {
+            _sceneHandwritingSynced = false;
             AttachHandwritingFallbackToTargetFonts();
             AttachDynamicCjkFallback();
         }
 
-        private static void OnFontSwappedPostfix()
+        private static void SyncSceneHandwritingOnce()
         {
+            if (_sceneHandwritingSynced) return;
+            _sceneHandwritingSynced = true;
             AttachHandwritingFallbackToTargetFonts();
+            AttachDynamicCjkFallback();
+        }
+
+        private static void OnFontSwappedPrefix(TMP_FontAsset __0)
+        {
+            if (__0 != null && __0.name != null && __0.name.StartsWith("Nima SDF", StringComparison.OrdinalIgnoreCase))
+                EnsureAttachedToFont(__0);
             AttachDynamicCjkFallback();
         }
 
         private static void SetStoryTextPrefix(ref string __0)
         {
+            SyncSceneHandwritingOnce();
             __0 = TranslateDialogue(__0);
         }
 
-        private static void CreateContentViewPrefix(ref string __1)
+        private static void CreateContentViewPrefix(TextMeshProUGUI ___textThought, ref string __1)
         {
+            SyncSceneHandwritingOnce();
+            if (___textThought != null) EnsureAttachedToFont(___textThought.font);
             __1 = TranslateDialogue(__1);
-        }
-
-        private static void CreateContentViewPostfix(TextMeshProUGUI ___textThought)
-        {
-            if (_inspectedThoughtFont || ___textThought == null || ___textThought.font == null) return;
-            _inspectedThoughtFont = true;
-            EnsureAttachedToFont(___textThought.font);
-            AttachDynamicCjkFallback();
         }
 
         private static void SplitDirtyPostfix(ref string __2)

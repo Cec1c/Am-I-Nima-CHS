@@ -73,10 +73,17 @@ try {
     foreach ($case in $dialogueCases) {
         if ($translate.Invoke($null, [object[]]@($case[0])) -cne $case[1]) { throw "Dialogue translation mismatch: $($case[0])" }
     }
+    # Isolate translation from Unity native font work; the scene gate/call paths are checked below.
+    $plugin.GetField('_sceneHandwritingSynced', $static).SetValue($null, $true)
     foreach ($name in @('SetStoryTextPrefix', 'CreateContentViewPrefix', 'SplitDirtyPostfix', 'CreateChoicePrefix')) {
         $call = [object[]]@('<shake>Test effect!')
+        $textIndex = 0
+        if ($name -eq 'CreateContentViewPrefix') {
+            $call = [object[]]@($null, '<shake>Test effect!')
+            $textIndex = 1
+        }
         $plugin.GetMethod($name, $static).Invoke($null, $call) | Out-Null
-        if ($call[0] -cne '<shake>测试特效！') { throw "Dialogue hook mismatch: $name" }
+        if ($call[$textIndex] -cne '<shake>测试特效！') { throw "Dialogue hook mismatch: $name" }
     }
 }
 finally { Remove-Item -LiteralPath $fixture -Force }
@@ -247,10 +254,80 @@ foreach ($target in $targets) {
 }
 # Harmony injects the private thought prefab field by name; it is not a public game API.
 $thoughtField = [BasicInkExample].GetField('textThought', $instance)
-$thoughtParameter = $plugin.GetMethod('CreateContentViewPostfix', $static).GetParameters()[0]
+$contentPrefix = $plugin.GetMethod('CreateContentViewPrefix', $static)
+$thoughtParameter = $contentPrefix.GetParameters()[0]
 if ($null -eq $thoughtField -or $thoughtField.FieldType -ne $thoughtParameter.ParameterType -or $thoughtParameter.Name -cne '___textThought') {
     throw 'Thought font Harmony field binding mismatch.'
 }
+if ($contentPrefix.GetParameters().Count -ne 2 -or $contentPrefix.GetParameters()[1].ParameterType -ne [string].MakeByRefType() -or
+    $contentPrefix.GetParameters()[1].Name -cne '__1') { throw 'Content prefix text binding mismatch.' }
+$swapPrefix = $plugin.GetMethod('OnFontSwappedPrefix', $static)
+if ($null -eq $swapPrefix -or $swapPrefix.GetParameters().Count -ne 1 -or
+    $swapPrefix.GetParameters()[0].ParameterType -ne [TMPro.TMP_FontAsset] -or
+    $swapPrefix.GetParameters()[0].Name -cne '__0') { throw 'Font swap prefix binding mismatch.' }
+foreach ($name in @('CreateContentViewPostfix', 'OnFontSwappedPostfix')) {
+    if ($null -ne $plugin.GetMethod($name, $static)) { throw "Late font attachment callback still present: $name" }
+}
+
+# Read compiled IL directly; the shipped Harmony reader and native Unity methods require the game runtime.
+$opcodes = @{}
+foreach ($field in [Reflection.Emit.OpCodes].GetFields([Reflection.BindingFlags]'Static,Public')) {
+    $opcode = $field.GetValue($null)
+    $opcodes[[int]$opcode.Value -band 0xffff] = $opcode
+}
+function Get-PluginInstructions([string]$name) {
+    $method = $plugin.GetMethod($name, $static)
+    $bytes = $method.GetMethodBody().GetILAsByteArray()
+    for ($position = 0; $position -lt $bytes.Length;) {
+        $offset = $position
+        $code = [int]$bytes[$position++]
+        if ($code -eq 0xfe) { $code = 0xfe00 -bor [int]$bytes[$position++] }
+        $opcode = $opcodes[$code]
+        $operand = $null
+        $size = switch ([string]$opcode.OperandType) {
+            'InlineNone' { 0 }
+            { $_ -in @('ShortInlineI', 'ShortInlineVar', 'ShortInlineBrTarget') } { 1 }
+            'InlineVar' { 2 }
+            { $_ -in @('InlineI8', 'InlineR') } { 8 }
+            'InlineSwitch' { 4 + 4 * [BitConverter]::ToInt32($bytes, $position) }
+            default { 4 }
+        }
+        if ($opcode.OperandType -eq [Reflection.Emit.OperandType]::InlineMethod) { $operand = $method.Module.ResolveMethod([BitConverter]::ToInt32($bytes, $position)) }
+        if ($opcode.OperandType -eq [Reflection.Emit.OperandType]::InlineField) { $operand = $method.Module.ResolveField([BitConverter]::ToInt32($bytes, $position)) }
+        if ($opcode.OperandType -eq [Reflection.Emit.OperandType]::InlineString) { $operand = $method.Module.ResolveString([BitConverter]::ToInt32($bytes, $position)) }
+        $position += $size
+        [PSCustomObject]@{ Offset = $offset; Name = $opcode.Name; Operand = $operand }
+    }
+}
+$expectedCalls = @{
+    'SyncSceneHandwritingOnce' = 'AttachHandwritingFallbackToTargetFonts,AttachDynamicCjkFallback'
+    'SetStoryTextPrefix' = 'SyncSceneHandwritingOnce,TranslateDialogue'
+    'CreateContentViewPrefix' = 'SyncSceneHandwritingOnce,EnsureAttachedToFont,TranslateDialogue'
+    'OnFontSwappedPrefix' = 'EnsureAttachedToFont,AttachDynamicCjkFallback'
+}
+foreach ($entry in $expectedCalls.GetEnumerator()) {
+    $calls = @(Get-PluginInstructions $entry.Key | Where-Object {
+        $_.Operand -is [Reflection.MethodBase] -and $_.Operand.DeclaringType -eq $plugin
+    } | ForEach-Object { $_.Operand.Name })
+    if (($calls -join ',') -cne $entry.Value) { throw "Font attachment order/scan path mismatch: $($entry.Key)" }
+}
+$sceneIL = @(Get-PluginInstructions 'OnSceneLoaded')
+if ($sceneIL[0].Name -ne 'ldc.i4.0' -or $sceneIL[1].Name -ne 'stsfld' -or $sceneIL[1].Operand.Name -ne '_sceneHandwritingSynced') {
+    throw 'Scene load must reset the handwriting gate before attaching fonts.'
+}
+$syncIL = @(Get-PluginInstructions 'SyncSceneHandwritingOnce')
+if ($syncIL[0].Name -ne 'ldsfld' -or $syncIL[0].Operand.Name -ne '_sceneHandwritingSynced' -or
+    $syncIL[1].Name -notlike 'brfalse*' -or $syncIL[2].Name -ne 'ret' -or
+    $syncIL[3].Name -ne 'ldc.i4.1' -or $syncIL[4].Name -ne 'stsfld' -or $syncIL[4].Operand.Name -ne '_sceneHandwritingSynced') {
+    throw 'Scene handwriting guard must return when synced and latch before scanning.'
+}
+$swapIL = @(Get-PluginInstructions 'OnFontSwappedPrefix')
+if (@($swapIL | Where-Object { $_.Name -eq 'ldstr' -and $_.Operand -ceq 'Nima SDF' }).Count -ne 1 -or
+    @($swapIL | Where-Object Name -eq 'ldc.i4.5').Count -ne 1) { throw 'Font swap must match Nima SDF using OrdinalIgnoreCase.' }
+# The already-synced path executes entirely in managed code in both PowerShell hosts.
+$plugin.GetField('_sceneHandwritingSynced', $static).SetValue($null, $true)
+foreach ($attempt in 1..2) { $plugin.GetMethod('SyncSceneHandwritingOnce', $static).Invoke($null, $null) | Out-Null }
+if (!$plugin.GetField('_sceneHandwritingSynced', $static).GetValue($null)) { throw 'Already-synced path cleared the scene gate.' }
 $textureFile = $plugin.GetMethod('CustomTextureFile', $static)
 $textureCases = @(
     @('DiaryPages', 'Atlas', 'DiaryPages.png'),
@@ -332,3 +409,4 @@ foreach ($case in $toastCases) {
 }
 Write-Host 'PASS: plugin 2.5.0.0; 21 search cases; 55 category cases (13 aliases / plain / U+180E / U+200B / mixed); 19 texture-name cases; 17 real target signatures (reflection); 4 static credits placement cases; single persistent hotkey host; 4 toast messages.'
 Write-Host 'PASS: search-only mode and long dialogue index isolation; 14 dialogue cases; 4 dialogue hooks; 479 installed upstream additions; 8 font path isolation cases; 9 FontEngine passthrough cases.'
+Write-Host 'PASS: content/font swap prefix bindings; compiled scene reset/once guard; already-synced calls; 4 compiled attachment call paths and Nima font match (no native rendering).'
