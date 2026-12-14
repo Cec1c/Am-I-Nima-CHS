@@ -12,6 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 BASE_DIALOGUE_SHA256 = "4b4dd718f0bea2b97dadd1f0fe7d7ae13d0d6a4bd2087ccb9e4f1640f9df0c9c"
 TAGS = re.compile(r"</?[A-Za-z][^<>]*>|\{[^{}]+\}|\[pic=[^\]]+\]")
+DELTA_FILES = {"07_Upstream_v11_Dynamic_and_Variants.txt", "08_V1019_Update_Delta.txt"}
 # #854: explicit native unclosed sequences, indexed in the #850 authoritative manifest.
 NATIVE_OPEN = {"ddb_missing": [58], "ink_missing": [0, 1, 2, 24, 25, 26, 27, 40], "ui_missing": [54, 79, 82, 83]}
 NAME_BLOCKS = {"Florence Liew", "Forest Wilard", "Jasper Li", "Jeremy Ho", "Jo Haeseker", "Rasa", "Remy Siu", "Sayang"}
@@ -43,6 +44,7 @@ def main():
     parser.add_argument("--manifest", required=True, type=Path)
     parser.add_argument("--delta", type=Path, default=None)
     parser.add_argument("--richtext", type=Path, default=None)
+    parser.add_argument("--v1019", type=Path, default=None)
     args = parser.parse_args()
     source = args.manifest.read_text(encoding="utf-8")
     manifest = json.loads(source)
@@ -97,7 +99,7 @@ def main():
                 errors.append(f"Empty key/value: {where}")
             if en in entries and zh != entries[en]:
                 errors.append(f"Conflicting key: {where} and {locations[en]}: {en!r}")
-            if en in entries and path.name == "07_Upstream_v11_Dynamic_and_Variants.txt":
+            if en in entries and path.name in DELTA_FILES:
                 errors.append(f"Duplicate upstream delta key: {where} and {locations[en]}: {en!r}")
             entries[en], locations[en] = zh, where
             if en.startswith(('r:"', 'sr:"')):
@@ -108,7 +110,7 @@ def main():
                 errors.append(f"Source/translation tag sequence differs: {where}")
             if unbalanced(en):
                 # The upstream delta retains native effect sequences; 06 can use its external manifest.
-                native_file = path.name == "07_Upstream_v11_Dynamic_and_Variants.txt" or (
+                native_file = path.name in DELTA_FILES or (
                     args.richtext is None and path.name == "06_RichText_Dialogue.txt"
                 )
                 if native_file and same_tags and en not in exceptions:
@@ -134,6 +136,14 @@ def main():
             missing = [en for en in wanted if not entries.get(en, "").strip()]
             print(f"{category}: {len(wanted) - len(missing)}/{len(wanted)}")
             errors.extend(f"Missing or empty {category}: {en!r}" for en in missing)
+    if args.v1019 is not None:
+        v1019 = json.loads(args.v1019.read_text(encoding="utf-8"))
+        wanted = [decode(item["en"]) for item in v1019["entries"]]
+        if v1019["count"] != 217 or len(wanted) != 217 or len(set(wanted)) != 217:
+            errors.append("Unexpected V1.0.19 delta count or duplicate manifest keys")
+        missing = [en for en in wanted if not entries.get(en, "").strip()]
+        print(f"v1019_delta: {len(wanted) - len(missing)}/{len(wanted)}")
+        errors.extend(f"Missing or empty v1019_delta: {en!r}" for en in missing)
     for category in expected:
         wanted = []
         excluded = []

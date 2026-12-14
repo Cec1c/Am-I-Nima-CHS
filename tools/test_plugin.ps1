@@ -14,12 +14,12 @@ foreach ($name in @('0Harmony.dll', 'BepInEx.dll')) {
     [Reflection.Assembly]::LoadFrom((Join-Path $InstalledDir "BepInEx\core\$name")) | Out-Null
 }
 $assembly = [Reflection.Assembly]::LoadFrom((Join-Path $InstalledDir 'BepInEx\plugins\NimaChineseSearch.dll'))
-if ($assembly.GetName().Version -ne [version]'2.5.0.0') { throw 'Expected plugin assembly version 2.5.0.0.' }
+if ($assembly.GetName().Version -ne [version]'2.6.0.0') { throw 'Expected plugin assembly version 2.6.0.0.' }
 $plugin = $assembly.GetType('NimaChineseSearch.NimaChineseSearchPlugin', $true)
 $static = [Reflection.BindingFlags]'Static,NonPublic'
 $instance = [Reflection.BindingFlags]'Instance,NonPublic'
 $identity = $plugin.GetCustomAttributes([BepInEx.BepInPlugin], $false)[0]
-if ($identity.GUID -cne 'com.nima.chinesesearch' -or $identity.Version -ne [version]'2.5.0') { throw 'Plugin identity changed.' }
+if ($identity.GUID -cne 'com.nima.chinesesearch' -or $identity.Version -ne [version]'2.6.0') { throw 'Plugin identity changed.' }
 $loader = $plugin.GetMethod('LoadTranslationFile', $static)
 $translate = $plugin.GetMethod('TranslateDialogue', $static)
 $exact = $plugin.GetField('_exactTrans', $static).GetValue($null)
@@ -88,10 +88,10 @@ try {
 }
 finally { Remove-Item -LiteralPath $fixture -Force }
 
-# Load all seven installed dictionaries through the same file reader used at startup.
+# Load all eight installed dictionaries through the same file reader used at startup.
 $textDir = Join-Path $InstalledDir 'BepInEx\Translation\zh\Text'
 $dictionaries = @(Get-ChildItem -LiteralPath $textDir -Filter '*.txt' -File | Sort-Object Name)
-if ($dictionaries.Count -ne 7) { throw 'Expected 7 installed dictionaries.' }
+if ($dictionaries.Count -ne 8) { throw 'Expected 8 installed dictionaries.' }
 foreach ($dictionary in $dictionaries) { $loader.Invoke($null, [object[]]@($dictionary.FullName, $true)) | Out-Null }
 $deltaCount = 0
 foreach ($line in [IO.File]::ReadAllLines((Join-Path $textDir '07_Upstream_v11_Dynamic_and_Variants.txt'))) {
@@ -103,6 +103,16 @@ foreach ($line in [IO.File]::ReadAllLines((Join-Path $textDir '07_Upstream_v11_D
     $deltaCount++
 }
 if ($deltaCount -ne 479) { throw 'Expected 479 upstream dialogue additions.' }
+$v1019Count = 0
+foreach ($line in [IO.File]::ReadAllLines((Join-Path $textDir '08_V1019_Update_Delta.txt'))) {
+    if (!$line.Trim() -or $line.StartsWith('#') -or $line.StartsWith(';')) { continue }
+    $entry = $line -split '=', 2
+    $en = $entry[0].Replace('%3D', '=').Replace('\r', "`r").Replace('\n', "`n").Trim()
+    $zh = $entry[1].Replace('%3D', '=').Replace('\r', "`r").Replace('\n', "`n").Trim()
+    if ($translate.Invoke($null, [object[]]@($en)) -cne $zh) { throw "Installed V1.0.19 dialogue mismatch: $en" }
+    $v1019Count++
+}
+if ($v1019Count -ne 217) { throw 'Expected 217 installed V1.0.19 additions.' }
 
 # Managed identity fixtures avoid native font creation/rasterization.
 function New-FontIdentity([int]$id) {
@@ -407,6 +417,6 @@ foreach ($case in $toastCases) {
     $message = $toastMessage.Invoke($null, [object[]]@($case[0], $case[1]))
     if ($message -cne $case[2]) { throw "Toast message mismatch: bilingual=$($case[0]), Chinese=$($case[1])" }
 }
-Write-Host 'PASS: plugin 2.5.0.0; 21 search cases; 55 category cases (13 aliases / plain / U+180E / U+200B / mixed); 19 texture-name cases; 17 real target signatures (reflection); 4 static credits placement cases; single persistent hotkey host; 4 toast messages.'
-Write-Host 'PASS: search-only mode and long dialogue index isolation; 14 dialogue cases; 4 dialogue hooks; 479 installed upstream additions; 8 font path isolation cases; 9 FontEngine passthrough cases.'
+Write-Host 'PASS: plugin 2.6.0.0; 21 search cases; 55 category cases (13 aliases / plain / U+180E / U+200B / mixed); 19 texture-name cases; 17 real target signatures (reflection); 4 static credits placement cases; single persistent hotkey host; 4 toast messages.'
+Write-Host 'PASS: search-only mode and long dialogue index isolation; 14 dialogue cases; 4 dialogue hooks; 479 installed upstream additions; 217 installed V1.0.19 additions; 8 font path isolation cases; 9 FontEngine passthrough cases.'
 Write-Host 'PASS: content/font swap prefix bindings; compiled scene reset/once guard; already-synced calls; 4 compiled attachment call paths and Nima font match (no native rendering).'

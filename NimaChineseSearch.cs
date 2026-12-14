@@ -15,12 +15,12 @@ using UnityEngine.TextCore;
 using UnityEngine.TextCore.LowLevel;
 using UnityEngine.UI;
 
-[assembly: AssemblyVersion("2.5.0.0")]
-[assembly: AssemblyFileVersion("2.5.0.0")]
+[assembly: AssemblyVersion("2.6.0.0")]
+[assembly: AssemblyFileVersion("2.6.0.0")]
 
 namespace NimaChineseSearch
 {
-    [BepInPlugin("com.nima.chinesesearch", "Nima Chinese Search", "2.5.0")]
+    [BepInPlugin("com.nima.chinesesearch", "Nima Chinese Search", "2.6.0")]
     public class NimaChineseSearchPlugin : BaseUnityPlugin
     {
         private const string IgnorePrefix = "\u200b";
@@ -99,7 +99,7 @@ namespace NimaChineseSearch
                     UnityEngine.Object.DontDestroyOnLoad(host);
                     _hotkeyHost = host.AddComponent<HotkeyRunner>();
                 }
-                Logger.LogInfo("NimaChineseSearch v2.5.0 loaded. Search keys: " + _termsByKey.Count + "; Chinese labels: " + _displayZhByKey.Count + "; dialogue entries: " + _exactTrans.Count + ". F8: bilingual cards / original artwork.");
+                Logger.LogInfo("NimaChineseSearch v2.6.0 loaded. Search keys: " + _termsByKey.Count + "; Chinese labels: " + _displayZhByKey.Count + "; dialogue entries: " + _exactTrans.Count + ". F8: bilingual cards / original artwork.");
             }
             catch (Exception ex)
             {

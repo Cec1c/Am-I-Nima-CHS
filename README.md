@@ -7,7 +7,7 @@
 [![Release](https://img.shields.io/github/v/release/Cec1c/Am-I-Nima-CHS?style=flat-square&label=Release&color=32e79a)](https://github.com/Cec1c/Am-I-Nima-CHS/releases/latest)
 [![Stars](https://img.shields.io/github/stars/Cec1c/Am-I-Nima-CHS?style=flat-square&label=Stars&color=ffd33d)](https://github.com/Cec1c/Am-I-Nima-CHS/stargazers)
 ![框架：BepInEx 5.x + XUnity](https://img.shields.io/static/v1?label=%E6%A1%86%E6%9E%B6&message=BepInEx%205.x%20%2B%20XUnity&color=2563EB&style=flat-square)
-![插件：NimaChineseSearch v2.5.0](https://img.shields.io/static/v1?label=NimaChineseSearch&message=v2.5.0&color=F97316&style=flat-square)
+![插件：NimaChineseSearch v2.6.0](https://img.shields.io/static/v1?label=NimaChineseSearch&message=v2.6.0&color=F97316&style=flat-square)
 ![平台：Windows / Steam](https://img.shields.io/static/v1?label=%E5%B9%B3%E5%8F%B0&message=Windows%20%2F%20Steam&color=1B2838&style=flat-square&logo=steam&logoColor=white)
 [![License](https://img.shields.io/github/license/Cec1c/Am-I-Nima-CHS?style=flat-square&label=License&color=2563EB)](LICENSE)
 
@@ -18,8 +18,8 @@
 </div>
 
 > [!NOTE]
-> 本仓库 Fork 自原作者 Azure 的 [Boolean137/Am-I-Nima-CHS](https://github.com/Boolean137/Am-I-Nima-CHS)，在完整保留 v1.0 主剧情词库的基础上，融合上游 v1.1 的前置翻译、手写体与历史记录修复，升级至 v2.5。
-> 普通玩家请前往 [Releases 最新版](https://github.com/Cec1c/Am-I-Nima-CHS/releases/latest)，展开页面底部 **Assets**，下载 **`Am_I_Nima_CHS_Patch_v2.5.zip`**，解压即可使用；**不要下载 `Source code (zip)`**。
+> 本仓库 Fork 自原作者 Azure 的 [Boolean137/Am-I-Nima-CHS](https://github.com/Boolean137/Am-I-Nima-CHS)，在完整保留 v1.0 主剧情词库的基础上，融合上游 v1.1 的前置翻译、手写体与历史记录修复，升级至 v2.6。
+> 普通玩家请前往 [Releases 最新版](https://github.com/Cec1c/Am-I-Nima-CHS/releases/latest)，展开页面底部 **Assets**，下载 **`Am_I_Nima_CHS_Patch_v2.6.zip`**，解压即可使用；**不要下载 `Source code (zip)`**。
 
 ## 重绘效果预览（无剧透）
 
@@ -35,9 +35,9 @@
 
 ## 一键安装（推荐）
 
-适用于 Windows / Steam 版游戏，无需安装开发工具。
+适用于 Windows / Steam 官方 **V1.0.19**，向下兼容旧版游戏，无需安装开发工具。
 
-1. 从 [Releases 最新版](https://github.com/Cec1c/Am-I-Nima-CHS/releases/latest) 下载 **`Am_I_Nima_CHS_Patch_v2.5.zip`**。
+1. 从 [Releases 最新版](https://github.com/Cec1c/Am-I-Nima-CHS/releases/latest) 下载 **`Am_I_Nima_CHS_Patch_v2.6.zip`**。
 2. 关闭游戏。在 Steam 中右键游戏，选择「管理 → 浏览本地文件」，将压缩包内**全部内容解压覆盖至游戏根目录**，与 `Am I Nima.exe` 放在同一级，不要再套一层补丁文件夹。
 3. 确认游戏语言为 **English**，正常启动游戏即可游玩。
 
@@ -73,10 +73,11 @@
 
 探索中的英语双关线索保留原词，恐龙冷笑话附简短原梗，方便自行推理；文档不列出密码答案。
 
-## v2.5 完整汉化与改进一览
+## v2.6 完整汉化与改进一览
 
 | 内容 | 更新范围 |
 | --- | --- |
+| v2.6 官方 V1.0.19 适配 | 补齐 **217 条**拼写修正、措辞微调及新增条件对话 / 选项，独立存入第 8 份词库；基于 V1.0.19 重编并验证 17 处钩子与 3 张重绘贴图兼容，保留旧键以兼容旧版 |
 | v2.5 前置翻译 | 对话与选项在显示前翻译，避免先出现英文再替换；保留词库中的 Febucci 动态特效与富文本标签 |
 | v2.5 字体 | Nima 内心独白使用杨任东竹石体；优先从系统中文字体生成动态 CJK 回退，随新文字补充字形，并校准存档槽位字高；没有可用系统字体时沿用 arialuni 回退 |
 | v2.5 词库融合 | 新增 8 条隐藏 / 变体词卡、62 条 UI 变体和 479 条上游 v1.1 对话增量，独立存入第 7 份词库；原主剧情文件字节保持不变 |
@@ -96,6 +97,7 @@
 
 ## 更新日志
 
+- **v2.6**：适配官方 Steam V1.0.19，新增独立第 8 份词库，补齐 217 条拼写、措辞、条件对话与选项增量；基于新版游戏重编并保留全部既有功能，向下兼容旧版。
 - **v2.5**：融合 Azure 上游 v1.1 的前置对话 / 选项翻译、专属手写体与 Word History 修复；增加动态 CJK 回退、479 条独立对话增量及词卡 / 设置变体，保留 v2.4 的全部 F8、贴图、搜索与署名功能。
 - **v2.4**：修复默认 BepInEx 配置（`HideManagerGameObject = false`）下 Unity 2022 销毁管理器导致 F8 无响应的问题，改用独立持久化热键宿主；切态覆盖隐藏词卡与未激活贴图，补全 `DiaryController.FadeIn` 挂钩，并增加右上角约 2 秒状态提示。
 - **v2.3**：全量补齐 383 条 TMP 富文本剧情键位，保留原文强调样式与分行排版；插件同步升级至 v2.3.0，并修复制作人员/结局滚动致谢页静态布局下汉化署名与原名单重叠的问题。
@@ -116,7 +118,7 @@
 
 ### 前置依赖与安装命令
 
-需要 Windows、已安装的游戏、包含 Roslyn 编译器的 **.NET SDK**，以及 BepInEx / XUnity / 中文字体运行时。可先安装上方 v2.5 发行包取得完整运行时；也可向构建脚本提供 `Am_I_Nima_CHS_Patch_v1.0.zip` 基础包。源码包含手写字体；BepInEx / XUnity 运行时、arialuni 回退字体与编译后的 DLL 由发行包或基础包提供。
+需要 Windows、已安装的游戏、包含 Roslyn 编译器的 **.NET SDK**，以及 BepInEx / XUnity / 中文字体运行时。可先安装上方 v2.6 发行包取得完整运行时；也可向构建脚本提供 `Am_I_Nima_CHS_Patch_v1.0.zip` 基础包。源码包含手写字体；BepInEx / XUnity 运行时、arialuni 回退字体与编译后的 DLL 由发行包或基础包提供。
 
 关闭游戏，在本源码仓库目录打开 PowerShell，替换实际路径后执行：
 
@@ -128,23 +130,23 @@
 
 游戏目录已有完整运行时时省略 `-BaseZip`。基础包只用于提取运行时与字体；只解压 v1.0 基础包仍是旧补丁。
 
-脚本自动选择已安装的稳定版 .NET SDK，引用当前游戏 `Am I Nima_Data\Managed` 下的 DLL 编译单文件插件，无需 NuGet。随后同步 7 份词库、`zh/Texture/*.png`、手写字体和配置，并校验安装文件 SHA256；日间日记、夜间日记和软木板三张图必须齐全。手写字体从 `fonts/YangRenDongZhuShiTi-2.ttf` 安装至 `BepInEx/plugins/YangRenDongZhuShiTi-2.ttf`。成功时输出 `Compile PASS`、`Install PASS` 和 `dictionaries: 7; custom textures: 3; handwriting font: YangRenDongZhuShiTi-2.ttf; SHA256 readback: PASS.`。
+脚本自动选择已安装的稳定版 .NET SDK，引用当前游戏 `Am I Nima_Data\Managed` 下的 DLL 编译单文件插件，无需 NuGet。随后同步 8 份词库、`zh/Texture/*.png`、手写字体和配置，并校验安装文件 SHA256；日间日记、夜间日记和软木板三张图必须齐全。手写字体从 `fonts/YangRenDongZhuShiTi-2.ttf` 安装至 `BepInEx/plugins/YangRenDongZhuShiTi-2.ttf`。成功时输出 `Compile PASS`、`Install PASS` 和 `dictionaries: 8; custom textures: 3; handwriting font: YangRenDongZhuShiTi-2.ttf; SHA256 readback: PASS.`。
 
-安装仅写入 BepInEx、运行时加载器和字体路径，不修改 `Assembly-CSharp.dll` 或其他原版资产；再次执行会更新本补丁的同名文件和翻译配置。目标目录已有**与当前源码一致的 2.5.0.0 插件**时，可加 `-SkipCompile` 仅同步数据；从 v2.4 或更早版本升级或插件源码有变化时应重新编译。游戏更新后也应重新编译并确认效果。
+安装仅写入 BepInEx、运行时加载器和字体路径，不修改 `Assembly-CSharp.dll` 或其他原版资产；再次执行会更新本补丁的同名文件和翻译配置。目标目录已有**与当前源码一致的 2.6.0.0 插件**时，可加 `-SkipCompile` 仅同步数据；从 v2.5 或更早版本升级或插件源码有变化时应重新编译。游戏更新后也应重新编译并确认效果。
 
 ### 在临时目录演练
 
 通过 `-ManagedDir` 引用现有游戏 DLL，无需复制整个游戏。以下命令只把补丁安装到临时目录：
 
 ```powershell
-$trial = Join-Path $env:TEMP 'nima-chs-v25-trial'
+$trial = Join-Path $env:TEMP 'nima-chs-v26-trial'
 .\tools\build_and_install.ps1 `
   -GameDir $trial `
   -ManagedDir 'D:\SteamLibrary\steamapps\common\Am I Nima\Am I Nima_Data\Managed' `
   -BaseZip 'C:\Downloads\Am_I_Nima_CHS_Patch_v1.0.zip'
 ```
 
-临时安装不含游戏可执行程序。实际启动游戏后，可查看 `BepInEx\LogOutput.log` 中的 `NimaChineseSearch v2.5.0 loaded`、`NimaChineseSearch F8 hotkey listener active.`、F8 状态和加载错误。
+临时安装不含游戏可执行程序。实际启动游戏后，可查看 `BepInEx\LogOutput.log` 中的 `NimaChineseSearch v2.6.0 loaded`、`NimaChineseSearch F8 hotkey listener active.`、F8 状态和加载错误。
 
 ### 配置与排查
 
@@ -171,6 +173,7 @@ $trial = Join-Path $env:TEMP 'nima-chs-v25-trial'
 | `zh/Text/05_Exploration_and_Extra.txt` | 新增探索与漏翻剧情 |
 | `zh/Text/06_RichText_Dialogue.txt` | 383 条保留 TMP 标签的富文本剧情精确键 |
 | `zh/Text/07_Upstream_v11_Dynamic_and_Variants.txt` | 479 条保留动态特效与拼写 / 标点变体的上游 v1.1 增量 |
+| `zh/Text/08_V1019_Update_Delta.txt` | 官方 Steam V1.0.19 的 217 条对话 / 选项增量 |
 | `fonts/YangRenDongZhuShiTi-2.ttf` | 杨任东竹石体原始字体，安装到插件目录 |
 | `zh/Texture/` | 日间日记、夜间日记与地下室软木板中文重绘成品 |
 | `NimaChineseSearch.cs` | 前置翻译、手写体 / CJK 回退、搜索、分类保护、历史记录修复、F8、贴图与署名；单文件插件 |
@@ -183,15 +186,15 @@ $trial = Join-Path $env:TEMP 'nima-chs-v25-trial'
 
 ### 词库规则与校验
 
-词库使用 **UTF-8 无 BOM**；内部等号写作 `%3D`，换行写作字面 `\n`，回车写作 `\r`。非注释行不能包含未转义的 `//`，否则 XUnity 会将后续内容当作行内注释截断。原生开放标签按原文顺序保留，校验报告会列出其来源行。权威审计清单由游戏资产提取，保存在仓库外；将下方清单路径换为本地实际路径。`--delta` 可选，用于校验 V1.0.8 的 3 条词卡与 32 条剧情增量；`--richtext` 可选，用于校验 383 条富文本剧情覆盖率，并追溯原生开放标签的清单行号。省略这些可选参数仍会校验全部词库；`06_RichText_Dialogue.txt` 与 `07_Upstream_v11_Dynamic_and_Variants.txt` 的原生开放标签须与译文标签序列完全一致；第 7 份词库同时拒绝重复键。`$trial` 对应上方已完成的临时安装目录。
+词库使用 **UTF-8 无 BOM**；内部等号写作 `%3D`，换行写作字面 `\n`，回车写作 `\r`。非注释行不能包含未转义的 `//`，否则 XUnity 会将后续内容当作行内注释截断。原生开放标签按原文顺序保留，校验报告会列出其来源行。权威审计清单由游戏资产提取，保存在仓库外；将下方清单路径换为本地实际路径。`--delta` 可选，用于校验 V1.0.8 的 3 条词卡与 32 条剧情增量；`--richtext` 可选，用于校验 383 条富文本剧情覆盖率，并追溯原生开放标签的清单行号。`--v1019` 可选，用于校验官方 V1.0.19 的 217 条增量均存在且译文非空，输出 `v1019_delta: 217/217`。省略这些可选参数仍会校验全部词库；`06_RichText_Dialogue.txt`、`07_Upstream_v11_Dynamic_and_Variants.txt` 与 `08_V1019_Update_Delta.txt` 的原生开放标签须与译文标签序列完全一致；第 7、8 份词库同时拒绝与前序文件及本文件内重复的键。`$trial` 对应上方已完成的临时安装目录。
 
 ```powershell
-python .\tools\validate_translations.py --manifest 'C:\audit\missing_texts_manifest.json' --delta 'C:\audit\v108_delta_manifest.json' --richtext 'C:\audit\v23_richtext_manifest.json'
+python .\tools\validate_translations.py --manifest 'C:\audit\missing_texts_manifest.json' --delta 'C:\audit\v108_delta_manifest.json' --richtext 'C:\audit\v23_richtext_manifest.json' --v1019 'C:\audit\v1019_delta_manifest.json'
 .\tools\test_plugin.ps1 -InstalledDir $trial `
   -ManagedDir 'D:\SteamLibrary\steamapps\common\Am I Nima\Am I Nima_Data\Managed'
 ```
 
-插件离线测试读取真实游戏类型，覆盖 21 个搜索用例（含 V1.0.8 新词卡的中文、部分字与英文检索）、55 个类别转换 / 恢复用例（含新旧零宽前缀）、19 个贴图名称用例、17 处目标方法签名（含 `DiaryController.FadeIn`）和 4 组静态致谢坐标用例；另校验单一独立热键宿主、4 组模式提示文案、14 组对话归一化 / 标签用例、4 个对话钩子、479 条安装后增量、8 组字体路径隔离及 9 组 FontEngine 透传；验证纯搜索模式不翻剧情，长对话不进入短词卡索引。词库校验也检查三条多行教程的 CRLF 与纯 LF 兼容键。动态字体光栅化、前置翻译与历史记录复用、F8 按键与跨场景存活、状态提示、异步本地化、文字布局、日记 / 软木板显示及致谢滚动需在游戏中验收。
+插件离线测试读取官方 V1.0.19 的真实游戏类型，覆盖 21 个搜索用例（含 V1.0.8 新词卡的中文、部分字与英文检索）、55 个类别转换 / 恢复用例（含新旧零宽前缀）、19 个贴图名称用例、17 处目标方法签名（含 `DiaryController.FadeIn`）和 4 组静态致谢坐标用例；另校验单一独立热键宿主、4 组模式提示文案、14 组对话归一化 / 标签用例、4 个对话钩子、479 条上游安装后增量与 217 条 V1.0.19 安装后增量、8 组字体路径隔离及 9 组 FontEngine 透传；验证纯搜索模式不翻剧情，长对话不进入短词卡索引。词库校验也检查三条多行教程的 CRLF 与纯 LF 兼容键。动态字体光栅化、前置翻译与历史记录复用、F8 按键与跨场景存活、状态提示、异步本地化、文字布局、日记 / 软木板显示及致谢滚动需在游戏中验收。
 
 ### 日记图重建
 
